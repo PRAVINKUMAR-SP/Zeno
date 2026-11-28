@@ -93,11 +93,32 @@ def execute_desktop_action(action_type: str, data: dict) -> dict:
         contact = data.get("contact") or data.get("recipient") or ""
         message = data.get("message") or data.get("text") or ""
         try:
-            from actions.send_message import send_message
-            res = send_message({"platform": "whatsapp", "recipient": contact, "message": message})
-            return {"ok": True, "msg": f"Sending WhatsApp to {contact}", "result": str(res)}
+            from integrations.whatsapp import get_whatsapp_manager
+            mgr = get_whatsapp_manager()
+            report = mgr.send_verified_message(contact, message)
+            return {"ok": report.verified, "msg": report.to_user_string(), "status": report.state.value}
         except Exception as e:
             return {"ok": False, "msg": f"WhatsApp send failed: {e}"}
+
+    elif action_type == "read_whatsapp":
+        try:
+            from integrations.whatsapp import get_whatsapp_manager
+            mgr = get_whatsapp_manager()
+            res = mgr.read_unread_messages()
+            return {"ok": res.get("ok"), "msg": res.get("spoken"), "unread_count": res.get("unread_count")}
+        except Exception as e:
+            return {"ok": False, "msg": f"Failed reading WhatsApp: {e}"}
+
+    elif action_type == "call_whatsapp":
+        contact = data.get("contact") or ""
+        call_type = data.get("call_type", "voice")
+        try:
+            from integrations.whatsapp import get_whatsapp_manager
+            mgr = get_whatsapp_manager()
+            ok, msg = mgr.initiate_call(contact, call_type)
+            return {"ok": ok, "msg": msg}
+        except Exception as e:
+            return {"ok": False, "msg": f"Failed calling {contact}: {e}"}
 
     return {"ok": False, "msg": f"Unknown action: {action_type}"}
 

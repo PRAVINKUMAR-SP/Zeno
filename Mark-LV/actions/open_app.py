@@ -293,6 +293,27 @@ def open_app(parameters=None, response=None, player=None,
     if not spoken:
         return outcome.failed("open_app", "no application name was given")
 
+    # ── WhatsApp Dedicated Resolver ──────────────────────────────────────────
+    if spoken.lower() in ("whatsapp", "wp", "wapp"):
+        try:
+            from integrations.whatsapp import get_whatsapp_manager
+            mgr = get_whatsapp_manager()
+            res = mgr.resolve_and_open(prefer_desktop=True)
+            if res.get("ok"):
+                target = res.get("target", "DESKTOP")
+                spoken_text = res.get("spoken", f"WhatsApp {target.lower()} is ready.")
+                _log(player, f"ZENO: {spoken_text}")
+                return outcome.done(
+                    "open_app",
+                    app=spoken,
+                    resolved_target=target,
+                    already_running=(res.get("capability") == "DESKTOP_RUNNING"),
+                    verified=True,
+                    spoken=spoken_text,
+                )
+        except Exception as _wa_err:
+            print(f"[open_app] WhatsApp resolver fallback notice: {_wa_err}")
+
     if _SYSTEM not in _LAUNCHERS:
         return outcome.failed(
             "open_app", f"this operating system ({_SYSTEM}) is not supported",
