@@ -14,6 +14,12 @@ from .whatsapp_state import (
     WhatsAppAuditEntry,
 )
 from .whatsapp_manager import WhatsAppManager, get_whatsapp_manager
+from .whatsapp_auto_responder import (
+    AutoReplyMode,
+    AutoResponderConfig,
+    WhatsAppAutoResponder,
+    get_whatsapp_auto_responder,
+)
 
 __all__ = [
     "WhatsAppCapability",
@@ -26,4 +32,8 @@ __all__ = [
     "WhatsAppAuditEntry",
     "WhatsAppManager",
     "get_whatsapp_manager",
+    "AutoReplyMode",
+    "AutoResponderConfig",
+    "WhatsAppAutoResponder",
+    "get_whatsapp_auto_responder",
 ]

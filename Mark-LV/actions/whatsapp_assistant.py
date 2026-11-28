@@ -134,6 +134,40 @@ def handle_whatsapp_action(parameters: dict = None, response=None, player=None, 
         return outcome.done("whatsapp_assistant", action="stop_live_call", detail=msg,
                             spoken="Live call mode stopped.")
 
+    # ── 7. Intelligent Auto-Responder (Method 2 + Method 3) ──────────────────
+    elif action == "start_auto_reply":
+        from integrations.whatsapp import get_whatsapp_auto_responder, AutoReplyMode, AutoResponderConfig
+        bot = get_whatsapp_auto_responder()
+        mode_val = params.get("mode", "supervised").lower().strip()
+        mode_enum = AutoReplyMode.SUPERVISED
+        if mode_val == "autopilot":
+            mode_enum = AutoReplyMode.AUTOPILOT
+        elif mode_val == "busy":
+            mode_enum = AutoReplyMode.BUSY
+
+        allowed = [contact] if contact else ["*"]
+        cfg = AutoResponderConfig(
+            mode=mode_enum,
+            allowed_contacts=allowed,
+            busy_message=message or "I am currently busy in a meeting. I will get back to you shortly."
+        )
+        ok, msg = bot.start(cfg)
+        spoken = f"WhatsApp auto-responder is now active in {mode_enum.value} mode."
+        return outcome.done("whatsapp_assistant", action="start_auto_reply", mode=mode_enum.value, detail=msg, spoken=spoken)
+
+    elif action == "stop_auto_reply":
+        from integrations.whatsapp import get_whatsapp_auto_responder
+        bot = get_whatsapp_auto_responder()
+        msg = bot.stop()
+        return outcome.done("whatsapp_assistant", action="stop_auto_reply", detail=msg, spoken="WhatsApp auto-responder has been stopped.")
+
+    elif action == "auto_reply_status":
+        from integrations.whatsapp import get_whatsapp_auto_responder
+        bot = get_whatsapp_auto_responder()
+        stats = bot.get_stats()
+        spoken = f"Auto-responder is {'active' if stats['active'] else 'stopped'} in {stats['mode']} mode. {stats['replies_sent']} replies sent."
+        return outcome.done("whatsapp_assistant", action="auto_reply_status", stats=stats, spoken=spoken)
+
     return outcome.failed("whatsapp_assistant", f"Unknown action: {action}")
 
 
@@ -144,10 +178,13 @@ TOOL = {
         "1. 'open': Launches installed WhatsApp Desktop first, falls back to Web if unavailable. "
         "2. 'check_messages': Reads unread incoming messages and explains who sent them. "
         "3. 'prepare_reply': Drafts a context-aware response to an incoming message and asks user for approval. "
-        "4. 'send_message': Sends message only after user approval, verifies delivery status (Sent, Delivered, Read, Failed, Unknown). "
+        "4. 'send_message': Sends message only after user approval, verifies delivery status. "
         "5. 'call': Initiates WhatsApp audio or video call with confirmed contact. "
-        "6. 'start_live_call': Starts ZENO Live Call Assistant with participant consent and real-time audio interaction. "
-        "7. 'stop_live_call': Stops Live Call Assistant immediately."
+        "6. 'start_live_call': Starts ZENO Live Call Assistant with participant consent. "
+        "7. 'stop_live_call': Stops Live Call Assistant immediately. "
+        "8. 'start_auto_reply': Starts background autonomous auto-responder (supervised, autopilot, or busy mode). "
+        "9. 'stop_auto_reply': Stops autonomous auto-responder. "
+        "10. 'auto_reply_status': Reports current auto-reply status and metrics."
     ),
     "tier": "core",
     "parameters": {
@@ -155,7 +192,18 @@ TOOL = {
         "properties": {
             "action": {
                 "type": "STRING",
-                "enum": ["open", "check_messages", "prepare_reply", "send_message", "call", "start_live_call", "stop_live_call"],
+                "enum": [
+                    "open",
+                    "check_messages",
+                    "prepare_reply",
+                    "send_message",
+                    "call",
+                    "start_live_call",
+                    "stop_live_call",
+                    "start_auto_reply",
+                    "stop_auto_reply",
+                    "auto_reply_status"
+                ],
                 "description": "WhatsApp operation to perform"
             },
             "contact": {
@@ -164,7 +212,12 @@ TOOL = {
             },
             "message": {
                 "type": "STRING",
-                "description": "Message text or user reply intent"
+                "description": "Message text, reply hint, or custom busy message"
+            },
+            "mode": {
+                "type": "STRING",
+                "enum": ["supervised", "autopilot", "busy"],
+                "description": "Auto-reply mode: 'supervised' (prompts approval), 'autopilot' (auto-sends AI reply), 'busy' (sends busy msg)"
             },
             "call_type": {
                 "type": "STRING",

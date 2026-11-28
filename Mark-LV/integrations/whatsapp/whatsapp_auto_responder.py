@@ -1,0 +1,366 @@
+"""
+ZENO WhatsApp Autonomous Intelligent Auto-Responder
+Combines real-time unread message detection, AI intent classification,
+context-aware reply generation, and automated delivery verification.
+
+Modes:
+- SUPERVISED: Discovers incoming messages, crafts AI drafts, notifies the user, and waits for approval.
+- AUTOPILOT: Automatically evaluates context, generates intelligent replies, and dispatches verified messages.
+- BUSY: Automatically informs callers/senders of current busy/meeting status with cooldown protection.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import threading
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Callable, Dict, List, Optional, Set, Any
+
+from .whatsapp_state import MessageState, DeliveryReport
+
+logger = logging.getLogger("zeno_whatsapp_auto_responder")
+
+
+class AutoReplyMode(str, Enum):
+    SUPERVISED = "SUPERVISED"    # Drafts reply & asks user confirmation before sending
+    AUTOPILOT = "AUTOPILOT"      # Auto-replies with AI-generated text and verifies delivery
+    BUSY = "BUSY"                # Auto-replies with preset or AI-adapted busy status
+
+
+@dataclass
+class AutoResponderConfig:
+    mode: AutoReplyMode = AutoReplyMode.SUPERVISED
+    allowed_contacts: List[str] = field(default_factory=lambda: ["*"])  # ["*"] = all, or specific names
+    poll_interval_sec: float = 12.0
+    cooldown_sec: float = 300.0   # Minimum 5 minutes before replying to the same contact again
+    busy_message: str = "I am currently busy in a meeting. I will get back to you shortly."
+    language: str = "en"          # en, ta, hi, tanglish
+    max_auto_replies_per_hour: int = 20
+
+
+class WhatsAppAutoResponder:
+    """Autonomous message reader, AI reply preparer, and verified auto-sender."""
+
+    def __init__(self, manager=None, notify_callback: Optional[Callable[[str], None]] = None):
+        self.manager = manager
+        self.notify = notify_callback or (lambda msg: logger.info(f"[AutoResponder] {msg}"))
+
+        self.config = AutoResponderConfig()
+        self._thread: Optional[threading.Thread] = None
+        self._stop_event = threading.Event()
+        self._is_active = False
+
+        # State tracking: contact -> last reply timestamp
+        self._last_reply_times: Dict[str, float] = {}
+        # Track seen/processed message hashes to prevent duplicate responses
+        self._processed_messages: Set[str] = set()
+        # Pending approvals in supervised mode: approval_id -> packet
+        self._pending_approvals: Dict[str, Dict[str, Any]] = {}
+
+        # Telemetry stats
+        self.stats = {
+            "started_at": 0.0,
+            "cycles_run": 0,
+            "messages_scanned": 0,
+            "replies_sent": 0,
+            "approvals_waiting": 0,
+        }
+
+        # Cache file to remember handled messages across restarts
+        self._cache_file = os.path.expanduser(r"~\.zeno\whatsapp_auto_cache.json")
+        self._load_cache()
+
+    def _get_manager(self):
+        if self.manager is not None:
+            return self.manager
+        from .whatsapp_manager import get_whatsapp_manager
+        self.manager = get_whatsapp_manager()
+        return self.manager
+
+    def _load_cache(self):
+        try:
+            if os.path.isfile(self._cache_file):
+                with open(self._cache_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    self._processed_messages = set(data.get("processed", []))
+                    self._last_reply_times = data.get("last_reply_times", {})
+        except Exception as e:
+            logger.debug(f"Could not load auto-reply cache: {e}")
+
+    def _save_cache(self):
+        try:
+            os.makedirs(os.path.dirname(self._cache_file), exist_ok=True)
+            # Retain only recent items (last 200)
+            recent_processed = list(self._processed_messages)[-200:]
+            with open(self._cache_file, "w", encoding="utf-8") as f:
+                json.dump({
+                    "processed": recent_processed,
+                    "last_reply_times": self._last_reply_times,
+                    "updated_at": time.time(),
+                }, f, indent=2)
+        except Exception as e:
+            logger.debug(f"Could not save auto-reply cache: {e}")
+
+    @staticmethod
+    def _msg_hash(sender: str, snippet: str) -> str:
+        clean = f"{sender.strip().lower()}::{snippet.strip().lower()}"
+        return clean
+
+    def _is_contact_allowed(self, contact: str) -> bool:
+        if "*" in self.config.allowed_contacts:
+            return True
+        c_low = contact.lower()
+        return any(allowed.lower() in c_low or c_low in allowed.lower() for allowed in self.config.allowed_contacts)
+
+    def _is_on_cooldown(self, contact: str) -> bool:
+        last = self._last_reply_times.get(contact.lower())
+        if last is None:
+            return False
+        return (time.time() - last) < self.config.cooldown_sec
+
+    def configure(self, **kwargs) -> AutoResponderConfig:
+        for k, v in kwargs.items():
+            if hasattr(self.config, k):
+                setattr(self.config, k, v)
+        return self.config
+
+    def start(self, config: Optional[AutoResponderConfig] = None) -> Tuple[bool, str]:
+        """Start the autonomous background monitoring and auto-reply service."""
+        if self._is_active:
+            return True, "Auto-responder is already running."
+
+        if config:
+            self.config = config
+
+        self._stop_event.clear()
+        self._is_active = True
+        self.stats["started_at"] = time.time()
+
+        self._thread = threading.Thread(target=self._worker_loop, daemon=True, name="zeno-wa-auto-responder")
+        self._thread.start()
+
+        msg = f"WhatsApp Auto-Responder started in {self.config.mode.value} mode (Polling every {self.config.poll_interval_sec}s)."
+        self.notify(msg)
+        return True, msg
+
+    def stop(self) -> str:
+        """Stop the background auto-responder service."""
+        if not self._is_active:
+            return "Auto-responder is not currently active."
+
+        self._stop_event.set()
+        self._is_active = False
+        if self._thread and self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+
+        self._save_cache()
+        msg = f"WhatsApp Auto-Responder stopped. Total replies sent: {self.stats['replies_sent']}."
+        self.notify(msg)
+        return msg
+
+    def is_running(self) -> bool:
+        return self._is_active
+
+    def get_stats(self) -> Dict[str, Any]:
+        return {
+            "active": self._is_active,
+            "mode": self.config.mode.value,
+            "allowed_contacts": self.config.allowed_contacts,
+            "poll_interval_sec": self.config.poll_interval_sec,
+            "cooldown_sec": self.config.cooldown_sec,
+            "cycles_run": self.stats["cycles_run"],
+            "messages_scanned": self.stats["messages_scanned"],
+            "replies_sent": self.stats["replies_sent"],
+            "pending_approvals": len(self._pending_approvals),
+            "pending_list": list(self._pending_approvals.values()),
+        }
+
+    def _worker_loop(self):
+        """Continuous background polling loop."""
+        while not self._stop_event.is_set():
+            try:
+                self.poll_once()
+            except Exception as e:
+                logger.error(f"Error in auto-responder cycle: {e}")
+
+            # Sleep in small slices to respond promptly to stop events
+            slices = int(max(1.0, self.config.poll_interval_sec) * 10)
+            for _ in range(slices):
+                if self._stop_event.is_set():
+                    break
+                time.sleep(0.1)
+
+    def poll_once(self) -> List[Dict[str, Any]]:
+        """
+        Executes a single scan cycle:
+        1. Reads unread conversations.
+        2. Filters out already processed or cooldown contacts.
+        3. Drafts replies based on mode (SUPERVISED, AUTOPILOT, BUSY).
+        4. Sends verified message or queues approval.
+        """
+        mgr = self._get_manager()
+        self.stats["cycles_run"] += 1
+
+        # Check unread messages
+        read_res = mgr.read_unread_messages()
+        if not read_res.get("ok"):
+            return []
+
+        conversations = read_res.get("conversations", [])
+        if not conversations:
+            return []
+
+        handled = []
+        for conv in conversations:
+            sender = conv.get("sender", "").strip()
+            snippet = conv.get("snippet", "").strip()
+
+            if not sender or not snippet:
+                continue
+
+            self.stats["messages_scanned"] += 1
+
+            # Check if this exact message has already been processed
+            mhash = self._msg_hash(sender, snippet)
+            if mhash in self._processed_messages:
+                continue
+
+            # Check if contact is allowed
+            if not self._is_contact_allowed(sender):
+                logger.debug(f"Contact '{sender}' is not in allowed auto-reply list.")
+                continue
+
+            # Check rate-limiting cooldown
+            if self._is_on_cooldown(sender):
+                logger.info(f"Skipping auto-reply to '{sender}': Cooldown active.")
+                continue
+
+            # Mark seen
+            self._processed_messages.add(mhash)
+
+            # ── Process based on Active Mode ─────────────────────────────────
+            item_outcome = self._handle_single_message(sender, snippet, conv)
+            handled.append(item_outcome)
+
+        self._save_cache()
+        return handled
+
+    def _handle_single_message(self, sender: str, snippet: str, conv_meta: dict) -> Dict[str, Any]:
+        """Handles an individual unread conversation according to active mode."""
+        mgr = self._get_manager()
+
+        # Mode 1: BUSY MODE (Auto-respond with preset busy/meeting status)
+        if self.config.mode == AutoReplyMode.BUSY:
+            reply_text = self.config.busy_message
+            report = mgr.send_verified_message(sender, reply_text)
+            self._last_reply_times[sender.lower()] = time.time()
+            self.stats["replies_sent"] += 1
+
+            event_summary = f"[BUSY MODE] Auto-replied to {sender}: '{reply_text}' (Delivery: {report.state.value})"
+            self.notify(event_summary)
+            return {
+                "sender": sender,
+                "mode": "BUSY",
+                "reply": reply_text,
+                "state": report.state.value,
+                "verified": report.verified,
+            }
+
+        # Mode 2 & 3: AI-crafted contextual reply
+        draft = mgr.prepare_reply(sender, incoming_message=snippet, lang=self.config.language)
+        suggested_reply = draft.get("suggested_reply", "Noted, thank you.")
+        warning = draft.get("warning")
+        approval_id = draft.get("approval_id")
+
+        # In AUTOPILOT mode, send immediately if there is NO sensitive security warning
+        if self.config.mode == AutoReplyMode.AUTOPILOT and not warning:
+            report = mgr.send_verified_message(sender, suggested_reply)
+            self._last_reply_times[sender.lower()] = time.time()
+            self.stats["replies_sent"] += 1
+
+            event_summary = f"[AUTOPILOT] Sent verified AI reply to {sender}: '{suggested_reply}' (Status: {report.state.value})"
+            self.notify(event_summary)
+            return {
+                "sender": sender,
+                "mode": "AUTOPILOT",
+                "reply": suggested_reply,
+                "state": report.state.value,
+                "verified": report.verified,
+            }
+
+        # In SUPERVISED mode (or if security warning was triggered in Autopilot):
+        # Hold for explicit user confirmation!
+        self._pending_approvals[approval_id] = {
+            "approval_id": approval_id,
+            "sender": sender,
+            "snippet": snippet,
+            "suggested_reply": suggested_reply,
+            "warning": warning,
+            "spoken_prompt": draft.get("spoken_prompt", ""),
+            "created_at": time.time(),
+        }
+        self.stats["approvals_waiting"] = len(self._pending_approvals)
+
+        prompt = draft.get("spoken_prompt", f"New message from {sender}: '{snippet}'. Suggested reply: '{suggested_reply}'. Shall I send it?")
+        self.notify(f"[APPROVAL REQUIRED] {prompt}")
+
+        return {
+            "sender": sender,
+            "mode": "SUPERVISED",
+            "approval_id": approval_id,
+            "suggested_reply": suggested_reply,
+            "warning": warning,
+            "spoken_prompt": prompt,
+            "state": "AWAITING_APPROVAL",
+        }
+
+    def approve_and_send(self, approval_id: str, custom_text: Optional[str] = None) -> DeliveryReport:
+        """Approve a pending supervised reply and send with network verification."""
+        packet = self._pending_approvals.pop(approval_id, None)
+        if not packet:
+            return DeliveryReport(
+                state=MessageState.FAILED,
+                verified=False,
+                detail=f"Approval ID '{approval_id}' not found or already consumed.",
+                contact="Unknown",
+                text="",
+            )
+
+        sender = packet["sender"]
+        message_to_send = custom_text or packet["suggested_reply"]
+
+        mgr = self._get_manager()
+        report = mgr.send_verified_message(sender, message_to_send)
+
+        self._last_reply_times[sender.lower()] = time.time()
+        self.stats["replies_sent"] += 1
+        self.stats["approvals_waiting"] = len(self._pending_approvals)
+        self._save_cache()
+
+        self.notify(f"Approved message sent to {sender}: '{message_to_send}' (Status: {report.state.value})")
+        return report
+
+    def reject_pending(self, approval_id: str) -> bool:
+        """Reject and discard a pending supervised reply."""
+        popped = self._pending_approvals.pop(approval_id, None)
+        self.stats["approvals_waiting"] = len(self._pending_approvals)
+        if popped:
+            self.notify(f"Discarded auto-reply for {popped.get('sender')}.")
+            return True
+        return False
+
+
+# Singleton instance
+_auto_responder_instance: Optional[WhatsAppAutoResponder] = None
+
+
+def get_whatsapp_auto_responder(notify_callback: Optional[Callable[[str], None]] = None) -> WhatsAppAutoResponder:
+    global _auto_responder_instance
+    if _auto_responder_instance is None:
+        _auto_responder_instance = WhatsAppAutoResponder(notify_callback=notify_callback)
+    elif notify_callback is not None:
+        _auto_responder_instance.notify = notify_callback
+    return _auto_responder_instance
