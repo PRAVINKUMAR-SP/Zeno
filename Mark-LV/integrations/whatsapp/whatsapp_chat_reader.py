@@ -91,6 +91,11 @@ class WhatsAppChatReader:
                 if not sender or not snippet:
                     continue
 
+                # Filter out messages from previous days if they don't have an explicit unread badge
+                is_from_today = bool(re.search(r"\b(?:am|pm)\b", timestamp, re.IGNORECASE))
+                if not is_explicit_unread and not is_from_today:
+                    continue
+
                 if sender in seen_senders:
                     continue
                 seen_senders.add(sender)
