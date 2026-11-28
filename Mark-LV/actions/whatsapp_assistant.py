@@ -11,13 +11,14 @@ import logging
 from typing import Optional, Dict, Any
 
 from core import outcome
-from integrations.whatsapp import get_whatsapp_manager, MessageState
 
 logger = logging.getLogger("action_whatsapp_assistant")
 
 
 def handle_whatsapp_action(params: dict, player=None, speak=None) -> str:
     """Dispatches WhatsApp assistant requests."""
+    from integrations.whatsapp import get_whatsapp_manager, MessageState
+
     action = params.get("action", "").lower().strip()
     contact = params.get("contact", "").strip()
     message = params.get("message", "").strip()

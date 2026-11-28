@@ -5,10 +5,11 @@ initiates send, and delegates to the status verifier.
 """
 import logging
 import time
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Any
 
 import pyperclip
-from pywinauto.controls.uiawrapper import UIAWrapper
+
+UIAWrapper = Any
 
 from .whatsapp_state import MessageState, DeliveryReport
 from .whatsapp_status_verifier import WhatsAppStatusVerifier

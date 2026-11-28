@@ -6,8 +6,8 @@ verified messaging, intelligent reading, and live call integration.
 import logging
 from typing import Optional, Dict, Any, List, Tuple
 
-from pywinauto import Application
-from pywinauto.controls.uiawrapper import UIAWrapper
+# pywinauto is imported lazily inside methods to prevent COM apartment conflicts during startup
+UIAWrapper = Any
 
 from .whatsapp_state import WhatsAppCapability, MessageState, DeliveryReport
 from .whatsapp_detector import WhatsAppDetector
@@ -56,6 +56,7 @@ class WhatsAppManager:
         self.detector.bring_to_front(hwnd)
 
         try:
+            from pywinauto import Application
             self._active_app = Application(backend="uia").connect(handle=hwnd)
             self._main_window = self._active_app.window(handle=hwnd)
             # Propagate window to sub-managers

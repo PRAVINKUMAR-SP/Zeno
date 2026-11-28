@@ -8,8 +8,7 @@ import threading
 import time
 from typing import Optional, Tuple, Dict, Any, Callable
 
-import sounddevice as sd
-from pywinauto.controls.uiawrapper import UIAWrapper
+UIAWrapper = Any
 
 from .whatsapp_state import CallState, CallSession
 
@@ -160,6 +159,7 @@ class WhatsAppCallManager:
         or whether fallback to configured microphone and speaker is active.
         """
         try:
+            import sounddevice as sd
             devices = sd.query_devices()
             has_cable = any("cable" in d['name'].lower() or "stereo mix" in d['name'].lower() for d in devices)
             if has_cable:

@@ -6,9 +6,9 @@ Never falsely reports success.
 """
 import logging
 import time
-from typing import Optional
+from typing import Optional, Any
 
-from pywinauto.controls.uiawrapper import UIAWrapper
+UIAWrapper = Any
 
 from .whatsapp_state import MessageState, DeliveryReport
 

@@ -8,7 +8,7 @@ import re
 import time
 from typing import List, Optional, Dict, Any
 
-from pywinauto.controls.uiawrapper import UIAWrapper
+UIAWrapper = Any
 
 from .whatsapp_state import WhatsAppMessage, WhatsAppContact
 
