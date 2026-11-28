@@ -86,67 +86,99 @@ class WhatsAppStatusVerifier:
         reader = WhatsAppChatReader(self.main_window)
 
         while time.time() - start_time < timeout_sec:
-            time.sleep(0.2)
+            time.sleep(0.25)
 
-            # 1. Fast check: Check if Chat list DataGrid updated with the outgoing message
+            # 1. Exact Bubble Verification in the active conversation view
+            try:
+                # Search conversation bubbles in the active chat view for our outgoing message
+                for item in self.main_window.children(control_type="ListItem"):
+                    raw = (item.element_info.name or "").lower()
+                    help_t = (item.element_info.help_text or "").lower()
+                    combined = f"{raw} {help_t}"
+
+                    # Must contain our snippet and be an outgoing message
+                    is_our_msg = snippet in raw or (words and any(w in raw for w in words))
+                    if is_our_msg:
+                        if any(term in combined for term in ["read", "seen", "two blue checks"]):
+                            return DeliveryReport(
+                                state=MessageState.READ,
+                                verified=True,
+                                detail="Message verified as Read (two blue checkmarks).",
+                                contact=contact_name,
+                                text=message_text
+                            )
+                        elif any(term in combined for term in ["delivered", "two checkmarks", "two grey checks"]):
+                            return DeliveryReport(
+                                state=MessageState.DELIVERED,
+                                verified=True,
+                                detail="Message verified as Delivered (two grey checkmarks).",
+                                contact=contact_name,
+                                text=message_text
+                            )
+                        elif any(term in combined for term in ["failed", "not sent", "retry", "exclamation"]):
+                            return DeliveryReport(
+                                state=MessageState.FAILED,
+                                verified=True,
+                                detail="WhatsApp reported message delivery failure.",
+                                contact=contact_name,
+                                text=message_text
+                            )
+                        elif any(term in combined for term in ["sent", "single check", "one checkmark"]):
+                            return DeliveryReport(
+                                state=MessageState.SENT,
+                                verified=True,
+                                detail="Message verified as Sent (single checkmark).",
+                                contact=contact_name,
+                                text=message_text
+                            )
+            except Exception:
+                pass
+
+            # 2. Strict Chat list preview confirmation (Item 0 must reflect outgoing message)
             try:
                 items = reader._get_chat_list_items()
                 if items:
-                    for item in items[:4]:
-                        raw = (item.element_info.name or "").lower()
-                        contact_match = clean_contact in raw or any(t in raw for t in tokens)
-                        msg_match = snippet in raw or (words and any(w in raw for w in words)) or "(you)" in raw or "you:" in raw
+                    top_item = items[0]
+                    raw = (top_item.element_info.name or "").lower()
+                    contact_match = clean_contact in raw or any(t in raw for t in tokens)
+                    has_outgoing_marker = "(you)" in raw or "you:" in raw or "✓" in raw
+                    msg_match = snippet in raw or (words and any(w in raw for w in words))
 
-                        if contact_match and msg_match:
-                            if any(term in raw for term in ["read", "seen", "two blue checks"]):
-                                return DeliveryReport(
-                                    state=MessageState.READ,
-                                    verified=True,
-                                    detail="Message verified as Read via chat list update.",
-                                    contact=contact_name,
-                                    text=message_text
-                                )
-                            elif any(term in raw for term in ["delivered", "two checkmarks", "two grey checks"]):
-                                return DeliveryReport(
-                                    state=MessageState.DELIVERED,
-                                    verified=True,
-                                    detail="Message verified as Delivered via chat list update.",
-                                    contact=contact_name,
-                                    text=message_text
-                                )
-                            else:
-                                return DeliveryReport(
-                                    state=MessageState.SENT,
-                                    verified=True,
-                                    detail="Message verified as Sent via active chat list confirmation.",
-                                    contact=contact_name,
-                                    text=message_text
-                                )
+                    # Both contact, outgoing indicator, and message text must match
+                    if contact_match and has_outgoing_marker and msg_match:
+                        if any(term in raw for term in ["read", "seen", "two blue checks"]):
+                            return DeliveryReport(
+                                state=MessageState.READ,
+                                verified=True,
+                                detail="Message verified as Read via active chat list confirmation.",
+                                contact=contact_name,
+                                text=message_text
+                            )
+                        elif any(term in raw for term in ["delivered", "two checkmarks", "two grey checks"]):
+                            return DeliveryReport(
+                                state=MessageState.DELIVERED,
+                                verified=True,
+                                detail="Message verified as Delivered via active chat list confirmation.",
+                                contact=contact_name,
+                                text=message_text
+                            )
+                        else:
+                            return DeliveryReport(
+                                state=MessageState.SENT,
+                                verified=True,
+                                detail="Message verified as Sent via active chat list confirmation.",
+                                contact=contact_name,
+                                text=message_text
+                            )
             except Exception:
                 pass
 
-            # 2. Check if the message input box was cleared (proves Enter was received)
-            try:
-                for edit in self.main_window.children(control_type="Edit"):
-                    edit_val = (edit.element_info.name or "").lower()
-                    # If edit box no longer holds our outgoing snippet, message was sent
-                    if snippet not in edit_val:
-                        return DeliveryReport(
-                            state=MessageState.SENT,
-                            verified=True,
-                            detail="Message dispatched and input box cleared.",
-                            contact=contact_name,
-                            text=message_text
-                        )
-            except Exception:
-                pass
-
-        # Honest fallback if verification timed out without any confirmation
+        # Honest failure: If evidence is insufficient, return UNKNOWN. Never report false success.
         logger.warning(f"Could not verify delivery status for '{snippet}' to {contact_name}")
         return DeliveryReport(
             state=MessageState.UNKNOWN,
             verified=False,
-            detail=f"Message was submitted, but status could not be verified within {timeout_sec}s.",
+            detail=f"Message was submitted, but delivery status could not be confirmed within {timeout_sec}s.",
             contact=contact_name,
             text=message_text
         )

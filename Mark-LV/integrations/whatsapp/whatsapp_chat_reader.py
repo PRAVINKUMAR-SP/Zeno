@@ -166,6 +166,38 @@ class WhatsAppChatReader:
 
         return summaries
 
+    def read_active_conversation_messages(self, contact_name: str, max_messages: int = 5) -> List[Any]:
+        """Read recent message bubbles from the currently active conversation pane."""
+        if not self.main_window:
+            return []
+        from .whatsapp_state import WhatsAppMessage, MessageState
+        messages = []
+        try:
+            for item in self.main_window.children(control_type="ListItem"):
+                raw = item.element_info.name or ""
+                if not raw or len(raw) < 2:
+                    continue
+                raw_low = raw.lower()
+                is_me = "(you)" in raw_low or "you :" in raw_low or "you:\xa0" in raw_low
+                sender, snippet, timestamp = self._parse_chat_snippet(raw)
+                msg_status = MessageState.SENT if is_me else MessageState.DELIVERED
+                if "read" in raw_low:
+                    msg_status = MessageState.READ
+                messages.append(WhatsAppMessage(
+                    sender=contact_name if not is_me else "You",
+                    text=snippet,
+                    timestamp=timestamp,
+                    is_outgoing=is_me,
+                    status=msg_status,
+                    attachment_type=self._detect_attachment_type(snippet),
+                    contact_name=contact_name
+                ))
+                if len(messages) >= max_messages:
+                    break
+        except Exception as e:
+            logger.debug(f"Error reading active conversation messages: {e}")
+        return messages
+
     def _parse_chat_snippet(self, raw_text: str) -> (str, str, str):
         """Extract clean sender, snippet, and timestamp from raw DataItem text."""
         clean = re.sub(r"^\d+\s+unread\s+messages?\s+", "", raw_text, flags=re.IGNORECASE)

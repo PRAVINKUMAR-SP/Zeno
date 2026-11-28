@@ -38,7 +38,8 @@ class AutoResponderConfig:
     cooldown_sec: float = 120.0   # 2 minutes cooldown before replying to the same contact again
     busy_message: str = "I am currently busy in a meeting. I will get back to you shortly."
     language: str = "en"          # en, ta, hi, tanglish
-    max_auto_replies_per_hour: int = 20
+    max_auto_replies_per_hour: int = 10
+    approval_ttl_sec: float = 300.0  # 5 minutes pending approval expiry
     baseline_on_startup: bool = False  # When True, records existing chats on startup & only replies to newly arrived messages
     allow_groups: bool = False
 
@@ -66,6 +67,8 @@ class WhatsAppAutoResponder:
         self._last_reply_times: Dict[str, float] = {}
         # Track seen/processed message hashes to prevent duplicate responses
         self._processed_messages: Set[str] = set()
+        # Rolling hourly send timestamps for rate limiting
+        self._sent_timestamps: List[float] = []
         # Pending approvals in supervised mode: approval_id -> packet
         self._pending_approvals: Dict[str, Dict[str, Any]] = {}
 
@@ -81,6 +84,27 @@ class WhatsAppAutoResponder:
         # Cache file to remember handled messages across restarts
         self._cache_file = os.path.expanduser(r"~\.zeno\whatsapp_auto_cache.json")
         self._load_cache()
+
+    def _is_rate_limited(self) -> bool:
+        """Enforces rolling 60-minute rate limit for automated replies."""
+        now = time.time()
+        self._sent_timestamps = [t for t in self._sent_timestamps if now - t < 3600.0]
+        return len(self._sent_timestamps) >= self.config.max_auto_replies_per_hour
+
+    def _prune_expired_approvals(self):
+        """Prune supervised draft replies that have exceeded TTL (default: 5 mins)."""
+        now = time.time()
+        expired = [aid for aid, p in self._pending_approvals.items() if now - p.get("created_at", 0) > self.config.approval_ttl_sec]
+        for aid in expired:
+            popped = self._pending_approvals.pop(aid, None)
+            if popped:
+                sender = popped.get("sender", "Unknown")
+                mgr = self._get_manager()
+                if hasattr(mgr, "permissions"):
+                    mgr.permissions.log_audit("APPROVAL_EXPIRED", sender, "EXPIRED", f"Draft expired after {self.config.approval_ttl_sec}s")
+                self.notify(f"[EXPIRED] Suggested reply for {sender} expired and was discarded.")
+        if expired:
+            self.stats["approvals_waiting"] = len(self._pending_approvals)
 
     def set_voice_callback(self, cb: Optional[Callable[[str], None]]):
         """Set or update the speech channel (e.g. jarvis.plugin_say)."""
@@ -281,13 +305,22 @@ class WhatsAppAutoResponder:
     def poll_once(self) -> List[Dict[str, Any]]:
         """
         Executes a single scan cycle:
-        1. Reads unread conversations.
-        2. Filters out already processed or cooldown contacts.
-        3. Drafts replies based on mode (SUPERVISED, AUTOPILOT, BUSY).
-        4. Sends verified message or queues approval.
+        1. Checks permission and prunes expired approvals.
+        2. Reads unread conversations.
+        3. Filters out already processed or cooldown contacts.
+        4. Drafts replies based on mode (SUPERVISED, AUTOPILOT, BUSY).
+        5. Sends verified message or queues approval.
         """
         mgr = self._get_manager()
         self.stats["cycles_run"] += 1
+
+        # Check monitoring permission
+        if hasattr(mgr, "permissions") and not mgr.permissions.is_monitoring_enabled():
+            logger.debug("WhatsApp background monitoring is disabled in permissions.")
+            return []
+
+        # Prune expired supervised approvals
+        self._prune_expired_approvals()
 
         # Check unread messages
         read_res = mgr.read_unread_messages()
@@ -365,10 +398,18 @@ class WhatsAppAutoResponder:
 
         # Mode 1: BUSY MODE (Auto-respond with preset busy/meeting status)
         if self.config.mode == AutoReplyMode.BUSY:
+            if self._is_rate_limited():
+                logger.warning(f"Hourly rate limit of {self.config.max_auto_replies_per_hour} reached. Skipping busy reply to {sender}.")
+                if hasattr(mgr, "permissions"):
+                    mgr.permissions.log_audit("AUTO_REPLY_BLOCKED", sender, "RATE_LIMITED", f"Hourly limit of {self.config.max_auto_replies_per_hour} reached.")
+                return {"sender": sender, "mode": "BUSY", "state": "RATE_LIMITED"}
+
             reply_text = self.config.busy_message
             report = mgr.send_verified_message(sender, reply_text)
             self._last_reply_times[sender.lower()] = time.time()
-            self.stats["replies_sent"] += 1
+            if report.state in (MessageState.SENT, MessageState.DELIVERED, MessageState.READ):
+                self.stats["replies_sent"] += 1
+                self._sent_timestamps.append(time.time())
 
             announcement = self._format_announcement(sender, snippet, reply_text, is_draft=False)
             event_summary = f"[BUSY MODE] Auto-replied to {sender}: '{reply_text}' (Delivery: {report.state.value})"
@@ -391,9 +432,17 @@ class WhatsAppAutoResponder:
 
         # In AUTOPILOT mode, send immediately if there is NO sensitive security warning
         if self.config.mode == AutoReplyMode.AUTOPILOT and not warning:
+            if self._is_rate_limited():
+                logger.warning(f"Hourly rate limit of {self.config.max_auto_replies_per_hour} reached. Skipping autopilot reply to {sender}.")
+                if hasattr(mgr, "permissions"):
+                    mgr.permissions.log_audit("AUTO_REPLY_BLOCKED", sender, "RATE_LIMITED", f"Hourly limit of {self.config.max_auto_replies_per_hour} reached.")
+                return {"sender": sender, "mode": "AUTOPILOT", "state": "RATE_LIMITED"}
+
             report = mgr.send_verified_message(sender, suggested_reply)
             self._last_reply_times[sender.lower()] = time.time()
-            self.stats["replies_sent"] += 1
+            if report.state in (MessageState.SENT, MessageState.DELIVERED, MessageState.READ):
+                self.stats["replies_sent"] += 1
+                self._sent_timestamps.append(time.time())
 
             announcement = self._format_announcement(sender, snippet, suggested_reply, is_draft=False)
             event_summary = f"[AUTOPILOT] Sent verified AI reply to {sender}: '{suggested_reply}' (Status: {report.state.value})"
@@ -447,6 +496,22 @@ class WhatsAppAutoResponder:
                 text="",
             )
 
+        # Check if draft expired
+        now = time.time()
+        created_at = packet.get("created_at")
+        if created_at is not None and (now - created_at) > self.config.approval_ttl_sec:
+            sender = packet["sender"]
+            mgr = self._get_manager()
+            if hasattr(mgr, "permissions"):
+                mgr.permissions.log_audit("APPROVAL_EXPIRED", sender, "EXPIRED", f"Attempted to approve expired draft.")
+            return DeliveryReport(
+                state=MessageState.FAILED,
+                verified=False,
+                detail=f"Approval request for '{sender}' has expired ({int(self.config.approval_ttl_sec / 60)}m timeout).",
+                contact=sender,
+                text="",
+            )
+
         sender = packet["sender"]
         snippet = packet.get("snippet", "")
         message_to_send = custom_text or packet["suggested_reply"]
@@ -455,7 +520,9 @@ class WhatsAppAutoResponder:
         report = mgr.send_verified_message(sender, message_to_send)
 
         self._last_reply_times[sender.lower()] = time.time()
-        self.stats["replies_sent"] += 1
+        if report.state in (MessageState.SENT, MessageState.DELIVERED, MessageState.READ):
+            self.stats["replies_sent"] += 1
+            self._sent_timestamps.append(time.time())
         self.stats["approvals_waiting"] = len(self._pending_approvals)
         self._save_cache()
 

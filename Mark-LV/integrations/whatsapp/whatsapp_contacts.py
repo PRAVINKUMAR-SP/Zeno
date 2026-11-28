@@ -172,41 +172,58 @@ class WhatsAppContactManager:
             verified, active_name = self.verify_active_chat_header(expected_name)
             if verified:
                 return True, f"Opened conversation with {active_name}."
-            return True, f"Opened chat, active header displayed: '{active_name}'."
+            # Strict safety enforcement: Never proceed to send if header identity cannot be verified!
+            logger.error(f"Header verification failed! Expected '{expected_name}', got '{active_name}'. Aborting.")
+            return False, f"Could not verify conversation header for '{expected_name}'. Header displayed: '{active_name}'."
         except Exception as e:
             return False, f"Failed clicking contact item: {e}"
 
     def verify_active_chat_header(self, expected_name: str) -> Tuple[bool, str]:
         """
         Verify that the top header of the active conversation matches the target contact.
-        Prevents sending messages into the wrong chat and avoids matching long message bubbles!
+        Prevents sending messages into the wrong chat and avoids matching message bubbles or toolbars.
         """
         if not self.main_window:
             return False, "Unknown"
 
         try:
             expected_lower = expected_name.lower().strip()
-            # 1. Search Text elements strictly in header (short text, no newlines)
+            expected_tokens = [t for t in re.split(r"[\s\.,_-]+", expected_lower) if len(t) >= 2]
+
+            def _matches(candidate: str) -> bool:
+                c_low = candidate.lower().strip()
+                if c_low == expected_lower:
+                    return True
+                if expected_tokens and all(tok in c_low for tok in expected_tokens):
+                    return True
+                return False
+
+            # 1. Search Text elements strictly in header area (short text, no newlines)
             for text_elem in self.main_window.descendants(control_type="Text"):
                 try:
                     name = (text_elem.element_info.name or "").strip()
                     # Filter out message bubbles, document bodies, long previews
                     if not name or len(name) > 50 or "\n" in name:
                         continue
-                    if expected_lower in name.lower() or name.lower() in expected_lower:
+                    if _matches(name):
                         return True, name
                 except Exception:
                     continue
 
-            # 2. Search Button elements strictly in header
+            # 2. Search Button elements strictly in header (contact title button)
+            ignored_buttons = {
+                "chats", "calls", "search", "back", "video call", "voice call",
+                "attach", "more options", "settings", "close", "minimize", "maximize",
+                "type a message", "send", "emoji", "menu"
+            }
             for btn in self.main_window.descendants(control_type="Button"):
                 try:
                     name = (btn.element_info.name or "").strip()
                     if not name or len(name) > 50 or "\n" in name:
                         continue
-                    if name.lower() in ("chats", "calls", "search", "back", "video call", "voice call", "attach"):
+                    if name.lower() in ignored_buttons:
                         continue
-                    if expected_lower in name.lower() or name.lower() in expected_lower:
+                    if _matches(name):
                         return True, name
                 except Exception:
                     continue

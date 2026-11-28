@@ -17,6 +17,7 @@ from .whatsapp_chat_reader import WhatsAppChatReader
 from .whatsapp_ai_responder import WhatsAppAIResponder
 from .whatsapp_call_manager import WhatsAppCallManager
 from .whatsapp_permissions import WhatsAppPermissionManager
+from .drivers import WhatsAppDesktopDriver, WhatsAppWebDriver, WhatsAppBaseDriver
 
 logger = logging.getLogger("zeno_whatsapp_manager")
 
@@ -35,7 +36,17 @@ class WhatsAppManager:
         self.call_mgr = WhatsAppCallManager()
         self.permissions = WhatsAppPermissionManager()
 
-        self._active_app: Optional[Application] = None
+        self._desktop_driver = WhatsAppDesktopDriver(detector=self.detector)
+        # Shared references
+        self._desktop_driver.contact_mgr = self.contact_mgr
+        self._desktop_driver.sender = self.sender
+        self._desktop_driver.reader = self.reader
+        self._desktop_driver.call_mgr = self.call_mgr
+
+        self._web_driver = WhatsAppWebDriver(detector=self.detector)
+        self._active_driver: WhatsAppBaseDriver = self._desktop_driver
+
+        self._active_app: Optional[Any] = None
         self._main_window: Optional[UIAWrapper] = None
 
     @classmethod
@@ -44,41 +55,38 @@ class WhatsAppManager:
             cls._instance = WhatsAppManager()
         return cls._instance
 
+    def set_driver(self, driver_type: str):
+        """Switch between DESKTOP and WEB automation drivers."""
+        if driver_type.upper() == "WEB":
+            self._active_driver = self._web_driver
+        else:
+            self._active_driver = self._desktop_driver
+        logger.info(f"Active WhatsApp driver switched to: {self._active_driver.get_driver_type()}")
+
+    def get_active_driver_type(self) -> str:
+        return self._active_driver.get_driver_type()
+
     def ensure_connected(self) -> Tuple[bool, str]:
-        """Verify WhatsApp Desktop is open and attach UIA wrappers."""
-        from .whatsapp_detector import attach_to_input_desktop
-        attach_to_input_desktop()
-
-        hwnd = self.detector.find_desktop_window()
-        if not hwnd:
-            # Try launching (silently in background)
-            ok, hwnd, msg = self.detector.launch_desktop(timeout_sec=5, bring_to_front=False)
-            if not ok or not hwnd:
-                return False, f"WhatsApp Desktop window not available: {msg}"
-
-        try:
-            from pywinauto import Application, Desktop
-            try:
-                self._active_app = Application(backend="uia").connect(handle=hwnd)
-                self._main_window = self._active_app.window(handle=hwnd)
-            except Exception:
-                self._main_window = Desktop(backend="uia").window(handle=hwnd)
-            # Propagate window to sub-managers
+        """Verify WhatsApp target is open and attach automation drivers."""
+        ok, msg = self._active_driver.ensure_connected()
+        if ok and hasattr(self._active_driver, "_main_window") and self._active_driver._main_window is not None:
+            self._main_window = self._active_driver._main_window
             self.contact_mgr.set_window(self._main_window)
             self.sender.set_window(self._main_window)
             self.reader.set_window(self._main_window)
             self.call_mgr.set_window(self._main_window)
-            return True, "Connected to WhatsApp Desktop window successfully."
-        except Exception as e:
-            logger.error(f"Failed connecting pywinauto to WhatsApp handle {hwnd}: {e}")
-            return False, f"Failed attaching UIA: {e}"
+        return ok, msg
 
     # ── Phase 1: Resolver & Launch ───────────────────────────────────────────
     def resolve_and_open(self, prefer_desktop: bool = True) -> Dict[str, Any]:
         """Open WhatsApp using priority resolver (Desktop -> Web fallback)."""
         res = self.detector.resolve_and_open(prefer_desktop=prefer_desktop)
-        if res.get("ok") and res.get("target") == "DESKTOP":
-            self.ensure_connected()
+        if res.get("ok"):
+            if res.get("target") == "WEB":
+                self.set_driver("WEB")
+            else:
+                self.set_driver("DESKTOP")
+                self.ensure_connected()
         self.permissions.log_audit("RESOLVE_AND_OPEN", "SYSTEM", "GRANTED", res.get("message", ""))
         return res
 
@@ -177,6 +185,10 @@ class WhatsAppManager:
             "conversations": unreads,
             "spoken": spoken
         }
+
+    def read_conversation_history(self, contact_name: str, limit: int = 5) -> List[Any]:
+        """Read recent message bubbles from the conversation."""
+        return self._active_driver.read_conversation_history(contact_name, limit=limit)
 
     def prepare_reply(self, contact_name: str, incoming_message: str, user_intent_hint: str = "", lang: str = "en") -> Dict[str, Any]:
         """Prepare context-aware draft reply with approval requirement."""
