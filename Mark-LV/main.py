@@ -3174,6 +3174,20 @@ def main():
         print(f"[ZENO] 📱 Mobile bridge active on ws://{zeno_mobile_bridge.LOCAL_IP}:8765")
     except Exception as e:
         print(f"[ZENO] Mobile bridge notice: {e}")
+
+    try:
+        from integrations.whatsapp import get_whatsapp_auto_responder, AutoResponderConfig, AutoReplyMode
+        wa_bot = get_whatsapp_auto_responder()
+        wa_config = AutoResponderConfig(
+            mode=AutoReplyMode.AUTOPILOT,
+            allowed_contacts=["*"],
+            poll_interval_sec=8.0,
+            cooldown_sec=120.0
+        )
+        wa_bot.start(wa_config)
+        print("[ZENO] 💬 WhatsApp AI Quick-Response Automation ACTIVE (Autopilot Mode)")
+    except Exception as e:
+        print(f"[ZENO] WhatsApp daemon notice: {e}")
     ui = JarvisUI("face.png")
     holder: dict = {}
 
@@ -3190,6 +3204,12 @@ def main():
     ui.root.mainloop()
 
     # The window is closed: write the session summary, stop the engines, go.
+    try:
+        from integrations.whatsapp import get_whatsapp_auto_responder
+        get_whatsapp_auto_responder().stop()
+    except Exception:
+        pass
+
     jarvis = holder.get("jarvis")
     if jarvis is not None:
         try:

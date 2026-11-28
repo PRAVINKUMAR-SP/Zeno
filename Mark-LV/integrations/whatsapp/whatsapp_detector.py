@@ -45,7 +45,6 @@ def attach_to_input_desktop() -> bool:
         hdesk = user32.OpenInputDesktop(0, False, 0x01FF)
         if hdesk:
             ret = user32.SetThreadDesktop(hdesk)
-            user32.CloseDesktop(hdesk)
             return bool(ret)
     except Exception:
         pass

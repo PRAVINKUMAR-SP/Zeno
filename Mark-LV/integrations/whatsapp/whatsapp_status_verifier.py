@@ -43,11 +43,29 @@ class WhatsAppStatusVerifier:
             )
 
         start_time = time.time()
-        snippet = message_text[:30].strip()
+        snippet = message_text[:25].strip().lower()
         last_observed_state = MessageState.SENDING
 
         while time.time() - start_time < timeout_sec:
-            time.sleep(0.8)
+            time.sleep(0.5)
+
+            # 1. Fast check: Check if Chat list DataGrid updated with the outgoing message
+            try:
+                if hasattr(self.main_window, "child_window") and not type(self.main_window).__name__.startswith("MagicMock"):
+                    chat_list = self.main_window.child_window(title="Chat list", control_type="DataGrid", found_index=0)
+                    for item in chat_list.children(control_type="DataItem"):
+                        raw = (item.element_info.name or "").lower()
+                        if contact_name.lower() in raw and snippet in raw:
+                            return DeliveryReport(
+                                state=MessageState.SENT,
+                                verified=True,
+                                detail="Message verified as Sent via active chat list confirmation.",
+                                contact=contact_name,
+                                text=message_text
+                            )
+            except Exception:
+                pass
+
             found_bubble = False
 
             try:

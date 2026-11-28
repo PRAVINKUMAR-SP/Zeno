@@ -47,6 +47,47 @@ class WhatsAppAIResponder:
             return "COMMITMENT NOTICE: This reply contains a binding agreement."
         return None
 
+    def _call_gemini_ai(self, contact_name: str, message: str, hint: str = "", lang: str = "en") -> Optional[str]:
+        """Generate context-aware AI response using Gemini."""
+        try:
+            import json, os
+            from google import genai
+
+            key = os.environ.get("GEMINI_API_KEY")
+            if not key:
+                cfg_path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "api_keys.json")
+                if os.path.isfile(cfg_path):
+                    with open(cfg_path, "r", encoding="utf-8") as f:
+                        key = json.load(f).get("gemini_api_key")
+            if not key:
+                return None
+
+            client = genai.Client(api_key=key)
+            lang_desc = "in English"
+            if lang == "ta":
+                lang_desc = "in Tamil or Tanglish"
+            elif lang == "hi":
+                lang_desc = "in Hindi"
+            elif lang == "tanglish":
+                lang_desc = "in Tanglish (Tamil words written in English letters)"
+
+            prompt = (
+                f"You are Zeno, Pravinkumar's personal AI assistant. "
+                f"A friend/contact named '{contact_name}' sent this WhatsApp message: '{message}'. "
+                + (f"Pravinkumar's intent: '{hint}'. " if hint else "")
+                + f"Generate a natural, helpful, realistic, short 1-sentence reply on behalf of Pravinkumar {lang_desc}. "
+                "Keep it concise and realistic for WhatsApp. Reply ONLY with the message text, without quotes."
+            )
+            response = client.models.generate_content(
+                model="gemini-flash-lite-latest",
+                contents=prompt
+            )
+            text = (response.text or "").strip().strip('"').strip("'")
+            return text if text else None
+        except Exception as e:
+            logger.debug(f"Gemini API reply fallback notice: {e}")
+            return None
+
     def prepare_reply(self, contact_name: str, incoming_message: str, user_intent_hint: str = "", lang: str = "en") -> Dict[str, Any]:
         """
         Draft an intelligent, appropriate reply based on the message.
@@ -54,10 +95,9 @@ class WhatsAppAIResponder:
         """
         intent = self.classify_intent(incoming_message)
         suggested_text = ""
+        in_low = incoming_message.lower().strip()
 
-        # Context-based reply generation
-        in_low = incoming_message.lower()
-
+        # 1. If explicit user intent hint is supplied, prioritize it
         if user_intent_hint:
             hint_low = user_intent_hint.lower().strip()
             if hint_low in ("yes", "ok", "sure", "fine", "yeah"):
@@ -68,22 +108,30 @@ class WhatsAppAIResponder:
                 else:
                     suggested_text = "Yes, that sounds good."
             elif hint_low in ("no", "cant", "can't", "busy"):
-                suggested_text = "Sorry, I won't be able to make it."
+                suggested_text = "Sorry, I won't be able to make it right now."
             else:
                 suggested_text = user_intent_hint
         else:
-            if "are you coming" in in_low:
-                suggested_text = "Yes, I will be there."
-            elif "call me" in in_low or "please call" in in_low:
-                suggested_text = "I'm in a meeting right now. I will call you in a bit."
-            elif "where are you" in in_low:
-                suggested_text = "I am on my way."
-            elif "how are you" in in_low:
-                suggested_text = "I'm doing well, thank you! How are you?"
-            elif intent == "URGENT":
-                suggested_text = "Got your message. I am looking into this right away."
+            # 2. Attempt Gemini AI reply generation
+            ai_reply = self._call_gemini_ai(contact_name, incoming_message, user_intent_hint, lang=lang)
+            if ai_reply:
+                suggested_text = ai_reply
             else:
-                suggested_text = "Noted, thank you."
+                # 3. Heuristic fallback if Gemini is offline
+                if any(w == in_low or in_low.startswith(w + " ") for w in ["hi", "hello", "hey", "vanakkam"]):
+                    suggested_text = "Hi! How are you doing?"
+                elif "whare are you" in in_low or "where are you" in in_low or "enga iruka" in in_low:
+                    suggested_text = "I am on my way, will be there shortly."
+                elif "are you coming" in in_low:
+                    suggested_text = "Yes, I will be there."
+                elif "call me" in in_low or "please call" in in_low:
+                    suggested_text = "I'm in a meeting right now. I will call you in a bit."
+                elif "how are you" in in_low:
+                    suggested_text = "I'm doing well, thank you! How are you?"
+                elif intent == "URGENT":
+                    suggested_text = "Got your message. I am looking into this right away."
+                else:
+                    suggested_text = "Got your message, will get back to you shortly."
 
         warning = self.detect_sensitivity_warning(suggested_text)
 
