@@ -1,0 +1,404 @@
+{
+ "id": "t1128f0bc3c",
+ "agent": "researcher",
+ "title": "Provide detailed information in Tamil about all specific towns with…",
+ "task": "Provide detailed information in Tamil about all specific towns within Ariyalur district, including their specialties and cultural significance.",
+ "origin": "desk",
+ "deliver": "voice",
+ "status": "done",
+ "created": 1795841892.7133389,
+ "started": 1795841892.7531142,
+ "finished": 1795842550.861376,
+ "not_before": 0.0,
+ "budget": {
+  "minutes": 10,
+  "rounds": 300
+ },
+ "used": {
+  "rounds": 57,
+  "seconds": 657.6
+ },
+ "attempts": 0,
+ "quota_until": 0.0,
+ "wrap_up": false,
+ "notes_in": [],
+ "events": [
+  {
+   "t": 1795841892.724398,
+   "kind": "state",
+   "text": "queued"
+  },
+  {
+   "t": 1795841892.7556322,
+   "kind": "state",
+   "text": "running"
+  },
+  {
+   "t": 1795841954.3178844,
+   "kind": "progress",
+   "text": "Plan: 4 questions — What are the administrative municipalities, town panchayats, and taluk headquarters in Ariyalur district? | What are the specialties and cultural significance of Ariyalur town and surrounding fossil sites? | What are the historical and cultural specialties of Jayankondam and Gang"
+  },
+  {
+   "t": 1795841954.3255014,
+   "kind": "progress",
+   "text": "Question 1: What are the administrative municipalities, town panchayats, and taluk headquarters in Ariyalur district?"
+  },
+  {
+   "t": 1795841957.9818754,
+   "kind": "tool",
+   "text": "search_web Ariyalur district municipalities town panchayats taluks"
+  },
+  {
+   "t": 1795841962.5410674,
+   "kind": "tool",
+   "text": "search_web அரியலூர் மாவட்டம் வட்டங்கள் பேரூராட்சிகள் நகராட்சிகள்"
+  },
+  {
+   "t": 1795841967.9763076,
+   "kind": "tool",
+   "text": "fetch_page https://ta.wikipedia.org/wiki/அரியலூர்_மாவட்டம்"
+  },
+  {
+   "t": 1795841969.926135,
+   "kind": "tool",
+   "text": "search_web site:ta.wikipedia.org அரியலூர் மாவட்டம் வட்டங்கள்"
+  },
+  {
+   "t": 1795841979.836571,
+   "kind": "tool",
+   "text": "search_web Ariyalur district administrative setup taluks municipalities town panchayats"
+  },
+  {
+   "t": 1795841983.875746,
+   "kind": "tool",
+   "text": "search_web Ariyalur district profile taluks municipalities town panchayats"
+  },
+  {
+   "t": 1795841989.212664,
+   "kind": "tool",
+   "text": "fetch_page https://ariyalur.nic.in/about-district/district-profile/"
+  },
+  {
+   "t": 1795841992.820354,
+   "kind": "finding",
+   "text": "[1] Ariyalur district has four taluks: Ariyalur, Sendurai, Udayarpalayam, and Andimadam, organized into two revenue divisions (Ariyalur and Udayarpalayam)."
+  },
+  {
+   "t": 1795841995.586708,
+   "kind": "finding",
+   "text": "[1] Ariyalur district has two municipalities (Ariyalur and Jayankondam) and two town panchayats (Udayarpalayam and Varadharajanpettai), along with six development blocks."
+  },
+  {
+   "t": 1795841998.9998276,
+   "kind": "tool",
+   "text": "search_web site:ariyalur.nic.in taluks list"
+  },
+  {
+   "t": 1795842009.6870575,
+   "kind": "tool",
+   "text": "fetch_page https://ariyalur.nic.in/about-district/administrative-setup/revenue-administration/"
+  },
+  {
+   "t": 1795842012.3394206,
+   "kind": "finding",
+   "text": "[2] Ariyalur revenue division comprises Ariyalur taluk, and Udayarpalayam revenue division comprises Udayarpalayam, Sendurai, and Andimadam taluks."
+  },
+  {
+   "t": 1795842015.957173,
+   "kind": "progress",
+   "text": "Question 2: What are the specialties and cultural significance of Ariyalur town and surrounding fossil sites?"
+  },
+  {
+   "t": 1795842017.752089,
+   "kind": "tool",
+   "text": "search_web அரியலூர் நகரம் தொல்லியல் கல்மரங்கள் சிறப்பு"
+  },
+  {
+   "t": 1795842024.1793242,
+   "kind": "tool",
+   "text": "search_web Ariyalur town fossils wood and history cultural significance"
+  },
+  {
+   "t": 1795842029.466639,
+   "kind": "tool",
+   "text": "search_web Ariyalur district fossil museum Senthurai road"
+  },
+  {
+   "t": 1795842035.2345467,
+   "kind": "tool",
+   "text": "fetch_page https://ariyalur.nic.in/tourism-2/"
+  },
+  {
+   "t": 1795842037.3090146,
+   "kind": "tool",
+   "text": "fetch_page https://trichydistrict.com/ariyalur-fossil-museum/"
+  },
+  {
+   "t": 1795842040.3985739,
+   "kind": "tool",
+   "text": "search_web Ariyalur town temples Kaliyaperumal temple culture history"
+  },
+  {
+   "t": 1795842049.4311717,
+   "kind": "tool",
+   "text": "search_web அரியலூர் காளியபெருமாள் கோவில் வரலாறு"
+  },
+  {
+   "t": 1795842054.6805878,
+   "kind": "tool",
+   "text": "search_web Ariyalur town history temples district headquarters"
+  },
+  {
+   "t": 1795842059.5848808,
+   "kind": "tool",
+   "text": "fetch_page https://ariyalur.nic.in/about-district/history/"
+  },
+  {
+   "t": 1795842063.9585495,
+   "kind": "finding",
+   "text": "[5] Ariyalur district was submerged under a shallow sea during the Cretaceous period (about 15 million years ago according to local history, or 66-145 million years globally), leaving behind extensive marine fossils such as ammonites, bivalves, sea urchins, and petrified wood."
+  },
+  {
+   "t": 1795842066.3234012,
+   "kind": "finding",
+   "text": "[3] The Field Fossil Museum at Varanavasi in Ariyalur district is set in 120 acres of badlands and houses rocks, petrified wood, dinosaurs, and nine varieties of ammonite fossils from pre-Cambrian, Jurassic, and Cretaceous periods."
+  },
+  {
+   "t": 1795842068.2870893,
+   "kind": "tool",
+   "text": "fetch_page https://ariyalur.nic.in/ (to check a quote)"
+  },
+  {
+   "t": 1795842070.6549864,
+   "kind": "finding",
+   "text": "[6] Ariyalur town serves as the district headquarters and is known as the Land of Cements due to its rich limestone deposits, which also form the geological matrix where fossils are found."
+  },
+  {
+   "t": 1795842072.8269691,
+   "kind": "tool",
+   "text": "fetch_page https://en.wikipedia.org/wiki/Ariyalur (to check a quote)"
+  },
+  {
+   "t": 1795842073.8564951,
+   "kind": "finding",
+   "text": "[7] Ariyalur town serves as the district headquarters and is surrounded by cement factories and limestone quarries linked to its ancient marine fossil beds."
+  },
+  {
+   "t": 1795842075.6562753,
+   "kind": "progress",
+   "text": "Question 3: What are the historical and cultural specialties of Jayankondam and Gangaikonda Cholapuram?"
+  },
+  {
+   "t": 1795842077.7497587,
+   "kind": "tool",
+   "text": "search_web Jayankondam Gangaikonda Cholapuram history culture specialties Tamil"
+  },
+  {
+   "t": 1795842087.592546,
+   "kind": "tool",
+   "text": "search_web ஜெயங்கொண்டம் கங்கைகொண்ட சோழபுரம் வரலாறு சிறப்பு"
+  },
+  {
+   "t": 1795842093.971854,
+   "kind": "tool",
+   "text": "fetch_page https://ta.wikipedia.org/wiki/ஜெயங்கொண்டம்"
+  },
+  {
+   "t": 1795842096.2101579,
+   "kind": "tool",
+   "text": "search_web Gangaikonda Cholapuram UNESCO temple history Tamil"
+  },
+  {
+   "t": 1795842105.5797422,
+   "kind": "tool",
+   "text": "search_web கங்கைகொண்ட சோழபுரம் பிரகதீஸ்வரர் கோவில் வரலாறு"
+  },
+  {
+   "t": 1795842110.8697987,
+   "kind": "tool",
+   "text": "fetch_page https://www.tamilnadutourism.tn.gov.in/tamil/destinations/gangaikonda-cholapuram"
+  },
+  {
+   "t": 1795842121.4097638,
+   "kind": "finding",
+   "text": "[8] கங்கைகொண்ட சோழபுரம் 250 ஆண்டுகளுக்கும் மேலாக சோழ வம்சத்தின் தலைநகரமாக விளங்கியதுடன், யுனெஸ்கோ உலக பாரம்பரியக் சின்னமாகவும் திகழ்கிறது."
+  },
+  {
+   "t": 1795842123.6421196,
+   "kind": "finding",
+   "text": "[8] முதலாம் ராஜேந்திர சோழன் வட இந்தியாவில் கங்கையாறு வரை படையெடுத்து வெற்றி பெற்று கங்கை நீர் கொண்டுவந்து இத்தலைநகரையும் கோயிலும் நிறுவியதால் கங்கைகொண்ட சோழபுரம் எனப் பெயர் பெற்றது."
+  },
+  {
+   "t": 1795842128.9172919,
+   "kind": "tool",
+   "text": "search_web Jayankondam history economy Tamil Nadu tourism"
+  },
+  {
+   "t": 1795842135.9916918,
+   "kind": "tool",
+   "text": "fetch_page https://jayankondam.in/history"
+  },
+  {
+   "t": 1795842138.1616795,
+   "kind": "finding",
+   "text": "[9] ஜெயங்கொண்டம் ursprünglich நெல்லிமனகரம் என அழைக்கப்பட்டது, பின்னர் முதலாம் ராஜேந்திர சோழன் காலத்தில் ஜெயங்கொண்ட சோழபுரம் எனப் பெயர் மாற்றப்பட்டது."
+  },
+  {
+   "t": 1795842139.9447558,
+   "kind": "progress",
+   "text": "Question 4: What are the specialties and cultural heritage of Udayarpalayam, Andimadam, Sendurai, Varadarajanpettai, and other notable towns?"
+  },
+  {
+   "t": 1795842141.7664077,
+   "kind": "tool",
+   "text": "search_web Udayarpalayam palace history temples Sendurai Andimadam Varadarajanpettai"
+  },
+  {
+   "t": 1795842170.7517421,
+   "kind": "tool",
+   "text": "search_web Udayarpalayam palace history temples Ariyalur"
+  },
+  {
+   "t": 1795842198.6622055,
+   "kind": "tool",
+   "text": "search_web Udayarpalayam palace history"
+  },
+  {
+   "t": 1795842220.7366354,
+   "kind": "tool",
+   "text": "fetch_page https://en.wikipedia.org/wiki/Udayarpalayam"
+  },
+  {
+   "t": 1795842235.7904584,
+   "kind": "tool",
+   "text": "fetch_page https://www.thehindu.com/news/national/tamil-nadu/once-an-impregnable-seat-of-power-now-a-refuge-for-pigeons-and-bats/ar"
+  },
+  {
+   "t": 1795842255.9321141,
+   "kind": "finding",
+   "text": "[10] Udayarpalayam Palace in Ariyalur district is a five-acre palace set on a 32-acre premise built centuries ago by the Udayarpalayam zamindars, featuring halls such as Lakshmi Vilasam (court hall) and Krishna Vilasam (for dance and music), noted by British officer F.R. Hemingway as a fine example "
+  },
+  {
+   "t": 1795842272.0387263,
+   "kind": "tool",
+   "text": "search_web Andimadam Ariyalur temple cashewnut culture"
+  },
+  {
+   "t": 1795842288.0664258,
+   "kind": "tool",
+   "text": "search_web Sendurai Ariyalur cement limestone temple history"
+  },
+  {
+   "t": 1795842306.940811,
+   "kind": "tool",
+   "text": "search_web Varadarajanpettai Ariyalur church history weavers"
+  },
+  {
+   "t": 1795842328.7287612,
+   "kind": "tool",
+   "text": "fetch_page https://ariyalur.dcourts.gov.in/about-department/history/"
+  },
+  {
+   "t": 1795842345.670518,
+   "kind": "tool",
+   "text": "search_web Elakurichi Adaikala Matha Church Veeramamunivar Thirumazhapadi"
+  },
+  {
+   "t": 1795842363.2253368,
+   "kind": "tool",
+   "text": "search_web Elakurichi Adaikala Matha Church"
+  },
+  {
+   "t": 1795842408.752464,
+   "kind": "tool",
+   "text": "fetch_page https://adaikalamadha.org/about-us.html"
+  },
+  {
+   "t": 1795842443.49168,
+   "kind": "finding",
+   "text": "[12] Elakurichi in Ariyalur district is the site of the Adaikala Madha Shrine, established in the 1720s–1730s by Italian Jesuit missionary Constanzo Beschi (Veeramamunivar), who composed Thirukavalur Kalambagam in honour of Adaikala Madha; local Ariyalur chieftain Rengappa Malavarayar donated 175 ac"
+  },
+  {
+   "t": 1795842506.6739697,
+   "kind": "finding",
+   "text": "[11] Sendurai is rich in sedimentary limestone and fire clay used in cement plants and ceramics, and is home to historic temples including the Chola-era Shiva Thandeswarar (Nataraja) temple and Mariamman Temple."
+  },
+  {
+   "t": 1795842550.8659832,
+   "kind": "state",
+   "text": "done"
+  }
+ ],
+ "files": [],
+ "result": "### சுருக்கம்\n\nஅரியலூர் மாவட்டம் வரலாற்றுச் சிறப்புமிக்க சோழர் காலப் பெருமைகள், பழங்காலப் புதைபடிமங்கள் (Fossils), தாது வளங்கள் மற்றும் சமயம் சார்ந்த பாரம்பரியக் களங்களைக் கொண்ட தனித்துவமான பகுதியாகும். நிர்வாக ரீதியாக அரியலூர் மற்றும் உடையார்பாளையம் என இரு வருவாய்க் கோட்டங்கள், நான்கு வட்டங்கள், அரியலூர் மற்றும் ஜெயங்கொண்டம் ஆகிய இரு நகராட்சிகள், மற்றும் உடையார்பாளையம், வரதராஜன்பேட்டை ஆகிய இரு பேரூராட்சிகளைக் கொண்டு இது இயங்குகிறது [1, 2]. அரியலூரின் தொல்லுயிர் எச்சங்கள், சிமெண்ட் உற்பத்தி, ஜெயங்கொண்டம் மற்றும் கங்கைகொண்ட சோழபுரத்தின் சோழர் கால வரலாறு, உடையார்பாளையத்தின் ஜமீன் அரண்மனை, ஏலாக்குறிச்சியின் கிறித்தவத் தமிழ்ப் பாரம்பரியம் ஆகியவை இம்மாவட்டத்தின் முதன்மையான சிறப்புகளாகும் [1, 3, 4, 7, 9, 10].\n\n---\n\n### நிர்வாகப் பிரிவுகளும் முக்கிய நகரங்களும்\n\nஅரியலூர் மாவட்டம் நிர்வாக ரீதியாகப் பின்வரும் முக்கிய நகரங்களையும் அமைப்புகளையும் உள்ளடக்கியுள்ளது:\n* **வருவாய்க் கோட்டங்கள் மற்றும் வட்டங்கள்:** அரியலூர் வருவாய்க் கோட்டம் (அரியலூர் வட்டம்) மற்றும் உடையார்பாளையம் வருவாய்க் கோட்டம் (உடையார்பாளையம், செந்துறை, ஆண்டிமடம் வட்டங்கள்) என இரண்டு கோட்டங்களாகவும் நான்கு வட்டங்களாகவும் பிரிக்கப்பட்டுள்ளது [1, 2].\n* **நகராட்சிகள்:** அரியலூர் மற்றும் ஜெயங்கொண்டம் [1].\n* **பேரூராட்சிகள்:** உடையார்பாளையம் மற்றும் வரதராஜன்பேட்டை [1].\n* **ஊராட்சி ஒன்றியங்கள்:** அரியலூர், திருமானூர், செந்துறை, ஜெயங்கொண்டம், ஆண்டிமடம் மற்றும் தா.பழூர் ஆகிய ஆறு வட்டாரங்கள் (வளர்ச்சி ஒன்றியங்கள்) செயல்படுகின்றன [1].\n\n---\n\n### நகரங்களின் சிறப்புகளும் கலாச்சார முக்கியத்துவமும்\n\n#### 1. அரியலூர்: புதைபடிமப் பூமி மற்றும் சிமெண்ட் நகரம்\n* **புவியியல் மற்றும் புதைபடிமச் சிறப்பு:** பண்டைய கிரெட்டேசியஸ் (Cretaceous) காலத்தில் இப்பகுதி ஆழமற்ற கடலால் சூழப்பட்டிருந்தது. இதனால் கடல்வாழ் உயிரினங்கள், அம்மோனைட்டுகள் (Ammonites), இருவோட்டுடலிகள், மரப் புதைபடிவங்கள் மற்றும் டைனோசர் முட்டைகள் உள்ளிட்ட அரிய தொல்லுயிர் எச்சங்கள் இங்கு கண்டெடுக்கப்பட்டுள்ளன [3]. இதனால் இப்பகுதி புவியியல் ஆய்வாளர்களின் புனிதத் தலம் (Mecca of Geological Researchers) மற்றும் தொல்லுயிரியல் பூங்காவாகக் கருதப்படுகிறது [3]. \n* **வாரணவாசி புதைபடிம அருங்காட்சியகம்:** வாரணவாசியில் உள்ள சுமார் 120 ஏக்கர் அரிப்பு நிலப் பகுதியில் (Badlands), 5,200 சதுர அடி பரப்பளவில் ₹2 கோடி செலவில் களப் புதைபடிம அருங்காட்சியகம் (Field Fossil Museum) அமைக்கப்பட்டுள்ளது. இங்குப் பாறைகள், மரப் படிமங்கள், ஒன்பது வகையான அம்மோனைட் புதைபடிமங்கள் போன்றவை காட்சிப்படுத்தப்பட்டுள்ளன [4].\n* **தொழில் வளம்:** சுண்ணாம்புக் கற்பாறைப் படிவுகள் அதிகம் நிறைந்த பகுதியாக இருப்பதால், அரியலூர் சிமெண்ட் உற்பத்தியில் புகழ்பெற்ற இடமாகத் திகழ்கிறது *(அரியலூர் 'சிமெண்ட் பூமி' என்றும் பல சிமெண்ட் ஆலைகள் சூழப்பட்ட பகுதியாகவும் குறிப்பிடப்படுவது அதிகாரப்பூர்வமாக உறுதிப்படுத்தப்படவில்லை)* [5, 6].\n\n#### 2. ஜெயங்கொண்டம் மற்றும் கங்கைகொண்ட சோழபுரம்: சோழர்களின் மாபெரும் தலைநகரம்\n* **வரலாற்றுப் பின்னணி:** ஜெயங்கொண்டம் தொடக்கத்தில் 'நெல்லிமனகரம்' என்று அழைக்கப்பட்டது. முதலாம் இராஜேந்திர சோழன் காலத்தில் இந்நகரம் 'ஜெயங்கொண்ட சோழபுரம்' எனப் பெயர் மாற்றம் பெற்றது [8].\n* **கங்கைகொண்ட சோழபுரம்:** முதலாம் இராஜேந்திர சோழன் வட இந்தியா மீது படையெடுத்து, கங்கை வரை சென்று வெற்றி பெற்று கங்கை நீரைக் கொண்டுவந்ததன் நினைவாக இந்நகரத்தையும் சிவாலயத்தையும் நிர்மாணித்தார் [7]. \n* **கலாச்சார மற்றும் உலகப் பாரம்பரியச் சிறப்பு:** இந்நிகழ்வுக்குப் பின்னர் 250 ஆண்டுகளுக்கும் மேலாக சோழப் பேரரசின் தலைநகரமாக இந்நகரம் விளங்கியது. இங்குள்ள பிரகதீஸ்வரர் ஆலயம் யுனெஸ்கோ உலகப் பாரம்பரியக் களங்களின் (UNESCO World Heritage Site) பட்டியலில் சோழர்களின் மாபெரும் கோயில்களுள் ஒன்றாக இடம்பெற்றுள்ளது [7].\n\n#### 3. உடையார்பாளையம்: ஜமீன்தாரி கலாச்சாரமும் மதச்சார்பற்றக் கட்டடக்கலை மரபும்\n* **அரண்மனை அமைப்பு:** உடையார்பாளையம் பேரூராட்சியில் 32 ஏக்கர் வளாகத்தில் 5 ஏக்கர் பரப்பளவில் அமைந்த வரலாற்றுச் சிறப்புமிக்க அரண்மனை உள்ளது. இது இப்பகுதியை ஆண்ட ஜமீன்தார்களால் கட்டப்பட்டது [9].\n* **கட்டடக்கலை:** நீதிமன்ற மண்டபமாக விளங்கிய லட்சுமி விலாசம், நாட்டிய மற்றும் இசை நிகழ்வுகளுக்காக அமைக்கப்பட்ட கிருஷ்ண விலாசம் போன்ற பகுதிகளைக் கொண்டுள்ள இவ்வளாகம், 18-ஆம் நூற்றாண்டின் தென்னிந்திய மதச்சார்பற்ற கட்டடக்கலையின் (Secular Architecture) சிறந்த எடுத்துக்காட்டாகக் குறிப்பிடப்படுகிறது [9].\n\n#### 4. செந்துறை: கனிம வளங்களும் ஆன்மிகத் தலங்களும்\n* **கனிம வளம்:** செந்துறை வட்டாரத்தில் சிமெண்ட் உற்பத்திக்கு உகந்த உயர்தரப் படிவுச் சுண்ணாம்புக்கல் (Sedimentary Limestone) காணப்படுகிறது. மேலும் தரை ஓடுகள், களிமண் குழாய்கள், தீக்கற்கள் (Fire bricks) மற்றும் இரசாயனத் தொழில்களுக்குப் பயன்படும் தீக்களிமண் (Fire Clay) இங்கு வெட்டி எடுக்கப்படுகிறது [11].\n* **கோயில்கள்:** சோழர் காலத்தைச் சேர்ந்த தாண்டேஸ்வரர் (நடராஜர்) சிவாலயம் மற்றும் மாரியம்மன் திருக்கோயில் போன்ற வழிபாட்டுத் தலங்கள் இங்கு அமைந்துள்ளன [11].\n\n#### 5. ஏலாக்குறிச்சி: தமிழும் கிறித்தவமும் இணைந்த அடைக்கல மாதா திருத்தலம்\n* **வரலாற்றுச் சிறப்பு:** இத்தாலிய இயேசு சபை துறவியான வீரமாமுனிவர் (கான்ஸ்டன்டைன் ஜோசப் பெஸ்கி) 1720–1730-களில் ஏலாக்குறிச்சியில் புகழ்பெற்ற 'அடைக்கல மாதா' திருத்தலத்தை நிறுவினார் [10].\n* **கலாச்சார நல்லிணக்கம்:** வீரமாமுனிவர் அடைக்கல மாதாவின் மீது 'திருக்காவலூர் கலம்பகம்' என்ற சிற்றிலக்கிய நூலை இயற்றினார். அவரது தமிழறிவையும் பக்தி நெறியையும் கண்டு வியந்த அரியலூர் குறுநில மன்னரான இரங்கப்ப மலவராயர் இத்திருக்கோயிலுக்கு 175 ஏக்கர் நிலத்தை நன்கொடையாக வழங்கினார் [10].\n\n---\n\n### முரண்பாடுகளும் உறுதிப்படுத்தப்படாத தகவல்களும்\n\n* **கால அளவீட்டு முரண்பாடு:** அரியலூர்ப் பகுதி கடலில் மூழ்கியிருந்த கிரெட்டேசியஸ் காலம் உலகளாவிய புவியியல் ஆய்வுகளின்படி 66 முதல் 145 மில்லியன் ஆண்டுகளுக்கு முற்பட்டதாகக் கணக்கிடப்பட்டாலும், உள்ளூர் ஆவணக் குறிப்பொன்றில் இது சுமார் 15 மில்லியன் ஆண்டுகளுக்கு முற்பட்டது எனக் குறிப்பிடப்பட்டுள்ளது [3].\n* **உறுதிப்படுத்தப்படாத குறிப்புகள்:** அரியலூர் நகரம் 'சிமெண்ட் பூமி' என அழைக்கப்படுவதும் [5], அதனைச் சுற்றி ஏழு சிமெண்ட் ஆலைகள் மற்றும் இரண்டு சர்க்கரை ஆலைகள் இயங்கி வருவதும் சரிபார்க்கப்பட வேண்டிய தகவல்களாக உள்ளன [6].\n* **ஆண்டிமடம் மற்றும் வரதராஜன்பேட்டை:** ஆண்டிமடம் வட்டமாகவும், வரதராஜன்பேட்டை பேரூராட்சியாகவும் அதிகாரப்பூர்வமாகப் பட்டியலிடப்பட்டிருந்தாலும் [1], அவற்றின் குறிப்பிட்ட வரலாற்றுத் தொன்மைகள் மற்றும் பிரத்யேக கலாச்சார நிகழ்வுகள் குறித்த விரிவான ஆவணச் சான்றுகள் ஆய்வுக்குக் கிடைக்கப்பெறவில்லை.\n\n## Sources\n\n1. District Profile | Ariyalur District, Government of Tamil Nadu | Land of Cements | India — https://ariyalur.nic.in/about-district/district-profile/\n2. Revenue Administration | Ariyalur District, Government of Tamil Nadu | Land of Cements | India — https://ariyalur.nic.in/about-district/administrative-setup/revenue-administration/\n3. History | Ariyalur District, Government of Tamil Nadu | Land of Cements | India — https://ariyalur.nic.in/about-district/history/\n4. Tourism | Ariyalur District, Government of Tamil Nadu | Land of Cements | India — https://ariyalur.nic.in/tourism-2/\n5. Ariyalur District, Government of Tamil Nadu | Land of Cements | India — https://ariyalur.nic.in/\n6. Ariyalur - Wikipedia — https://en.wikipedia.org/wiki/Ariyalur  *(search result only)*\n7. கங்கைகொண்ட சோழபுரம் — https://www.tamilnadutourism.tn.gov.in/tamil/destinations/gangaikonda-cholapuram\n8. History of Jayankondam – Old Name & Chola Heritage — https://jayankondam.in/history\n9. Udayarpalayam palace: Once an impregnable seat of power in Tamil Nadu, now a refuge for pigeons, bats - The Hindu — https://www.thehindu.com/news/national/tamil-nadu/once-an-impregnable-seat-of-power-now-a-refuge-for-pigeons-and-bats/article67567436.ece\n10. ABOUT_US - ADAIKALAMADHA SHRINE, ELAKURICHI — https://adaikalamadha.org/about-us.html\n11. History | Ariyalur District Court | India — https://ariyalur.dcourts.gov.in/about-department/history/\n\n## Method\n\n13 findings from 11 sources (10 read in full); 11 of 13 quotes verified against the page; 0 review cycle(s).\n\n- What are the administrative municipalities, town panchayats, and taluk headquarters in Ariyalur district? · high\n- What are the specialties and cultural significance of Ariyalur town and surrounding fossil sites? · high\n- What are the historical and cultural specialties of Jayankondam and Gangaikonda Cholapuram? · high\n- What are the specialties and cultural heritage of Udayarpalayam, Andimadam, Sendurai, Varadarajanpettai, and other notable towns? · low",
+ "report": "C:\\Users\\pravi\\OneDrive\\Desktop\\Zera\\Mark-LV\\reports\\2026-11-28-provide-detailed-information-in-tamil-ab-t1128f0bc3c.md",
+ "error": "",
+ "research": {
+  "phase": "done",
+  "plan": {
+   "goal": "Provide a comprehensive and culturally detailed guide in Tamil on all key towns in Ariyalur district, their economic/natural specialties, and cultural/historical significance.",
+   "language": "Tamil",
+   "complete": "A detailed profile in Tamil covering the major towns and urban/historical settlements of Ariyalur district (Ariyalur, Jayankondam, Gangaikonda Cholapuram, Udayarpalayam, Sendurai, Andimadam, Varadarajanpettai, and Thirumanur), highlighting their administrative status, geographic/economic specialties (e.g., limestone/cement, cashews, handlooms), archaeological/paleontological significance (fossils, Chola architecture), and cultural heritage (temples, palaces, festivals).",
+   "subqs": [
+    {
+     "id": 1,
+     "q": "What are the administrative municipalities, town panchayats, and taluk headquarters in Ariyalur district?",
+     "queries": [
+      "Ariyalur district municipalities town panchayats taluks",
+      "அரியலூர் மாவட்டம் வட்டங்கள் பேரூராட்சிகள் நகராட்சிகள்",
+      "Ariyalur district portal administrative setup"
+     ],
+     "status": "done",
+     "rounds": 13,
+     "summary": "Ariyalur district comprises two revenue divisions (Ariyalur and Udayarpalayam), four taluks (Ariyalur, Sendurai, Udayarpalayam, and Andimadam), two municipalities (Ariyalur and Jayankondam), two town panchayats (Udayarpalayam and Varadharajanpettai), and six development blocks.",
+     "confidence": "high",
+     "nudged": false,
+     "gap": false
+    },
+    {
+     "id": 2,
+     "q": "What are the specialties and cultural significance of Ariyalur town and surrounding fossil sites?",
+     "queries": [
+      "Ariyalur town significance cement fossils Kaliyaperumal temple",
+      "அரியலூர் நகரம் தொல்லியல் கல்மரங்கள் சிறப்பு"
+     ],
+     "status": "done",
+     "rounds": 14,
+     "summary": "Ariyalur town is the administrative headquarters of Ariyalur district, known as the 'Land of Cements' due to extensive limestone deposits formed from ancient marine beds. The surrounding area is internationally renowned for its Cretaceous fossils, including ammonites, petrified wood, and dinosaur eggs, highlighted by the Field Fossil Museum at Varanavasi.",
+     "confidence": "high",
+     "nudged": false,
+     "gap": false
+    },
+    {
+     "id": 3,
+     "q": "What are the historical and cultural specialties of Jayankondam and Gangaikonda Cholapuram?",
+     "queries": [
+      "Jayankondam cashew textile trade Gangaikonda Cholapuram history",
+      "ஜெயங்கொண்டம் கங்கைகொண்ட சோழபுரம் வரலாறு சிறப்பு"
+     ],
+     "status": "done",
+     "rounds": 13,
+     "summary": "ஜெயங்கொண்டம் மற்றும் கங்கைகொண்ட சோழபுரம் ஆகியவை சோழர் கால வரலாற்றுப் பாரம்பரியம் மிக்க முக்கிய நகரங்களாகும். ஜெயங்கொண்டம் முன்பு நெல்லிமனகரம் என அழைக்கப்பட்டு பின்னர் ஜெயங்கொண்ட சோழபுரம் எனப் பெயர் பெற்றதுடன், பிரசித்தி பெற்ற கங்கைகொண்ட சோழபுரம் யுனெஸ்கோ உலக பாரம்பரியத் தளமாகவும் விளங்குகின்றது.",
+     "confidence": "high",
+     "nudged": true,
+     "gap": false
+    },
+    {
+     "id": 4,
+     "q": "What are the specialties and cultural heritage of Udayarpalayam, Andimadam, Sendurai, Varadarajanpettai, and other notable towns?",
+     "queries": [
+      "Udayarpalayam palace history temples Sendurai Andimadam Varadarajanpettai",
+      "உடையார்பாளையம் அரண்மனை வரலாறு ஆண்டிமடம் வரதராஜன்பேட்டை"
+     ],
+     "status": "done",
+     "rounds": 15,
+     "summary": "closed for time before a summary was written",
+     "confidence": "low",
+     "nudged": false,
+     "gap": false
+    }
+   ]
+  },
+  "cycle": 0
+ }
+}

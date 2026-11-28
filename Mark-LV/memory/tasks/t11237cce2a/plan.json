@@ -1,0 +1,91 @@
+{
+ "goal": "Explain the full structure and instructions of JavaScript from basic syntax to advanced concepts.",
+ "language": "English",
+ "complete": "A comprehensive, structured overview covering JavaScript lexical structure, data types, control flow, functions, prototypal inheritance, modern ES6+ features, asynchronous runtime execution (Event Loop), and advanced metaprogramming/memory concepts.",
+ "subqs": [
+  {
+   "id": 1,
+   "q": "What are the foundational lexical structures, data types, variables, and operators in JavaScript?",
+   "queries": [
+    "JavaScript basic syntax data types MDN",
+    "JavaScript lexical structure var let const MDN"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 2,
+   "q": "How do control flow, scope, functions, and closures work in JavaScript?",
+   "queries": [
+    "JavaScript control flow loops conditionals MDN",
+    "JavaScript closures function scope execution context MDN"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 3,
+   "q": "How are objects, prototypes, classes, and 'this' binding implemented in JavaScript?",
+   "queries": [
+    "JavaScript prototypal inheritance prototypes MDN",
+    "JavaScript classes this keyword execution context MDN"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 4,
+   "q": "How does asynchronous JavaScript operate, including Promises, Async/Await, and the Event Loop?",
+   "queries": [
+    "JavaScript event loop microtasks macrotasks MDN",
+    "JavaScript Promises async await MDN"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 5,
+   "q": "What modern ES6+ features, ES Modules, and metaprogramming capabilities (Proxies, Reflect, Symbols) exist in JavaScript?",
+   "queries": [
+    "JavaScript ES6 modules import export MDN",
+    "JavaScript Proxy Reflect Symbol MDN"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 6,
+   "q": "What are the key internal runtime engine concepts, memory management, and garbage collection mechanisms in JavaScript?",
+   "queries": [
+    "JavaScript memory management garbage collection V8 MDN",
+    "JavaScript execution context call stack engine V8 MDN"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  }
+ ]
+}

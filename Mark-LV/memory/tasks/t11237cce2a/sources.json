@@ -1,0 +1,93 @@
+{
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling": {
+  "n": 1,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling",
+  "title": "Control flow and error handling - JavaScript | MDN",
+  "read": true,
+  "page": "fdb46b60b4fa13fc.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration": {
+  "n": 2,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration",
+  "title": "Loops and iteration - JavaScript | MDN",
+  "read": true,
+  "page": "00aca11ae9b46fc0.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures": {
+  "n": 3,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
+  "title": "Closures - JavaScript | MDN",
+  "read": true,
+  "page": "656c21a51cd908f2.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain": {
+  "n": 4,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain",
+  "title": "Inheritance and the prototype chain - JavaScript | MDN",
+  "read": true,
+  "page": "602ed3e8c1ad4640.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide": {
+  "n": 5,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide",
+  "title": "Using microtasks in JavaScript with queueMicrotask() - Web APIs | MDN",
+  "read": true,
+  "page": "a56fd5989d865403.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function": {
+  "n": 6,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function",
+  "title": "async function - JavaScript | MDN",
+  "read": true,
+  "page": "e16806a7c5ba31d4.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises": {
+  "n": 7,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
+  "title": "Using promises - JavaScript | MDN",
+  "read": true,
+  "page": "c1910e1157e41c30.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export": {
+  "n": 8,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export",
+  "title": "export - JavaScript | MDN",
+  "read": true,
+  "page": "f1cf986bfd575427.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy": {
+  "n": 9,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy",
+  "title": "Proxy - JavaScript | MDN",
+  "read": true,
+  "page": "26dbdaf106c0ea73.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect": {
+  "n": 10,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect",
+  "title": "Reflect - JavaScript | MDN",
+  "read": true,
+  "page": "cd0392839911f824.txt"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management": {
+  "n": 11,
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management",
+  "title": "Memory management - JavaScript | MDN",
+  "read": true,
+  "page": "3b502b972ad66d23.txt"
+ },
+ "https://chromium.googlesource.com/v8/v8.git/+/refs/heads/main/docs/overview.md": {
+  "n": 12,
+  "url": "https://chromium.googlesource.com/v8/v8.git/+/refs/heads/main/docs/overview.md",
+  "title": "V8 High-Level Overview",
+  "read": true,
+  "page": "b42f15f5767f7779.txt"
+ },
+ "https://www.geeksforgeeks.org/javascript/how-v8-compiles-javascript-code": {
+  "n": 13,
+  "url": "https://www.geeksforgeeks.org/javascript/how-v8-compiles-javascript-code/",
+  "title": "How V8 compiles JavaScript code ? - GeeksforGeeks",
+  "read": true,
+  "page": "9c642eeaa241b3e8.txt"
+ }
+}

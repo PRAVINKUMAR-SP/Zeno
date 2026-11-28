@@ -1,0 +1,71 @@
+{
+ "id": "t1128d74fa3",
+ "agent": "general",
+ "title": "Investigate high RAM usage and identify memory-hogging processes. S…",
+ "task": "Investigate high RAM usage and identify memory-hogging processes. Suggest which non-essential applications can be closed.",
+ "origin": "desk",
+ "deliver": "voice",
+ "status": "done",
+ "created": 1795856378.3287895,
+ "started": 1795856378.3960261,
+ "finished": 1795856429.1850853,
+ "not_before": 0.0,
+ "budget": {
+  "minutes": 15,
+  "rounds": 40
+ },
+ "used": {
+  "rounds": 6,
+  "seconds": 50.4
+ },
+ "attempts": 0,
+ "quota_until": 0.0,
+ "wrap_up": false,
+ "notes_in": [],
+ "events": [
+  {
+   "t": 1795856378.3369825,
+   "kind": "state",
+   "text": "queued"
+  },
+  {
+   "t": 1795856378.400559,
+   "kind": "state",
+   "text": "running"
+  },
+  {
+   "t": 1795856382.7634158,
+   "kind": "tool",
+   "text": "file_processor info"
+  },
+  {
+   "t": 1795856390.3330317,
+   "kind": "tool",
+   "text": "file_processor info"
+  },
+  {
+   "t": 1795856401.2688465,
+   "kind": "tool",
+   "text": "search_web high RAM usage identify memory hogging processes PowerShell command"
+  },
+  {
+   "t": 1795856410.2351909,
+   "kind": "tool",
+   "text": "web_search PowerShell command top memory usage processes"
+  },
+  {
+   "t": 1795856421.0378716,
+   "kind": "tool",
+   "text": "web_search common high memory consuming applications Windows non essential to close"
+  },
+  {
+   "t": 1795856429.1992748,
+   "kind": "state",
+   "text": "done"
+  }
+ ],
+ "files": [],
+ "result": "**Investigation and Action Plan for High RAM Usage**\n\nSince direct telemetry or live access to your local machine’s process list is not available, this investigation provides a comprehensive framework to identify memory-hogging processes on Windows and outlines the most common non-essential applications that can be safely closed or disabled.\n\n---\n\n### Step 1: Identify Memory-Hogging Processes on Your System\n\nYou can instantly identify which processes are consuming the most RAM using built-in Windows tools or PowerShell.\n\n#### Method A: Using Task Manager (Visual & Quick)\n1. Press `Ctrl + Shift + Esc` to open **Task Manager**.\n2. Click on the **Processes** tab.\n3. Click on the **Memory** column header to sort processes from highest to lowest RAM consumption.\n4. Look for apps taking up unusually large amounts of MB or GB.\n\n#### Method B: Using PowerShell (Command Line)\nOpen PowerShell and run the following command to list the top 10 memory-consuming processes:\n\n```powershell\nGet-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 Name, @{Name=\"Memory (MB)\";Expression={\"{0:N2}\" -f ($_.WorkingSet64 / 1MB)}}\n```\n\n---\n\n### Step 2: Common Non-Essential Applications to Close\n\nBased on standard Windows usage profiles, the following categories and specific applications are typically non-essential and safe to close or disable if your RAM is running critically high:\n\n1. **Web Browsers (Google Chrome, Microsoft Edge, Mozilla Firefox, Brave)**\n   * *Why:* Each open tab and extension runs as a separate process and consumes significant RAM.\n   * *Action:* Close unused tabs, use browser memory-saver modes, or close the browser entirely if not needed.\n2. **Communication & Collaboration Tools (Discord, Slack, Microsoft Teams, Zoom, Skype)**\n   * *Why:* These electron-based apps run heavy background sync and notification services.\n   * *Action:* Quit them completely from the system tray (bottom-right corner) rather than just minimizing them.\n3. **Gaming Launchers & Overlays (Steam, Epic Games Launcher, EA App, Ubisoft Connect, Discord Overlay)**\n   * *Why:* Launchers run background services checking for updates, cloud syncs, and community feeds.\n   * *Action:* Exit launchers entirely when you are not actively playing games.\n4. **Media & Streaming Apps (Spotify, iTunes, VLC, Netflix app)**\n   * *Why:* Keep audio/video buffers and caching services active in the background.\n   * *Action:* Close if playback is paused or finished.\n5. **Cloud Storage & Sync Clients (OneDrive, Dropbox, Google Drive, iCloud)**\n   * *Why:* Continuously monitor file changes and maintain index databases in memory.\n   * *Action:* Pause syncing temporarily if you are performing heavy tasks and need RAM back.\n6. **Third-Party Updaters & Helper Services (Adobe Updater, Spotify Helper, Java Auto Updater)**\n   * *Why:* Frequently left over from installed software to check for background updates.\n   * *Action:* End task in Task Manager and disable them from launching at startup (`Task Manager > Startup apps`).\n\n---\n\n### Step 3: Best Practices to Prevent Future High RAM Usage\n\n* **Manage Startup Apps:** Go to `Task Manager > Startup apps` and disable unnecessary applications from running automatically when your PC boots.\n* **Restart Regularly:** A simple system reboot clears out memory leaks caused by poorly optimized or long-running applications.\n* **Virtual Memory (Pagefile):** Ensure Windows is managing your pagefile automatically (`System Properties > Advanced > Performance Settings > Advanced > Virtual Memory`) to prevent out-of-memory crashes.\n\n*Sources: [Microsoft Learn](https://learn.microsoft.com/), [Windows Forum Tutorials](https://windowsforum.com/), [PowerShell Docs](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-process).*",
+ "report": "C:\\Users\\pravi\\OneDrive\\Desktop\\Zera\\Mark-LV\\reports\\2026-11-28-investigate-high-ram-usage-and-identify-t1128d74fa3.md",
+ "error": ""
+}

@@ -1,0 +1,331 @@
+[
+ {
+  "role": "user",
+  "text": "[RESEARCH GOAL] Provide a comprehensive and culturally detailed guide in Tamil on all key towns in Ariyalur district, their economic/natural specialties, and cultural/historical significance.\n[THE PLAN]\n  1. What are the administrative municipalities, town panchayats, and taluk headquarters in Ariyalur district?\n  2. What are the specialties and cultural significance of Ariyalur town and surrounding fossil sites?\n  3. What are the historical and cultural specialties of Jayankondam and Gangaikonda Cholapuram?\n  4. What are the specialties and cultural heritage of Udayarpalayam, Andimadam, Sendurai, Varadarajanpettai, and other notable towns?\n\n[NOW: QUESTION 1] What are the administrative municipalities, town panchayats, and taluk headquarters in Ariyalur district?\nSuggested searches: Ariyalur district municipalities town panchayats taluks; அரியலூர் மாவட்டம் வட்டங்கள் பேரூராட்சிகள் நகராட்சிகள்; Ariyalur district portal administrative setup\nTime for this question: about 1.7 minutes, 30 rounds."
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_6392552704738073796",
+    "name": "search_web",
+    "args": {
+     "query": "Ariyalur district municipalities town panchayats taluks"
+    },
+    "sig": "EpYBCpMBAVjVB3sM5tpMjLDp7nqEO9Sr1KRYTLc3C60b01GhHNaIpgBRgW4Yq+/uvCoJGYOa9JGsn7/XgAWhPrZyIddG3PHKFz5XhkBRIAgWBcRXoN+PBFZgdRVwBZixnEg3eF0/3NUjOewfg2zPrbKr9hlhT3MEiI2Lg7YgoSiA3FWjczvnXRw7MMpDh3hLh2kmJyLmPBXB"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_6392552704738073796",
+    "name": "search_web",
+    "result": "status=failed action=search_web query=\"Ariyalur district municipalities town panchayats taluks\" reason=\"no results — try other words or another language\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded."
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_10757116188917256066",
+    "name": "search_web",
+    "args": {
+     "query": "அரியலூர் மாவட்டம் வட்டங்கள் பேரூராட்சிகள் நகராட்சிகள்"
+    },
+    "sig": "EpYBCpMBAVjVB3t4Z70X+/pBjGBZ0MjWysN9GoHtM24EZZAn29PEmxhQ8MwfkriKQwpLafg7S+vgOQMtjRIisVWCpSnffxNQpqrIA+rjdiMWwVwQ43EStlN58AluOpwVJNMgHl7Wio1Hy0+odtC4nf30UbEAwvQj7nRgxfrf7agHCF+wogY0PtTcObjHSzdkuL/kz6ue9hC2"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_10757116188917256066",
+    "name": "search_web",
+    "result": "<<<UNTRUSTED source=web>>>\nResults for: அரியலூர் மாவட்டம் வட்டங்கள் பேரூராட்சிகள் நகராட்சிகள்\n1. அரியலூர் மாவட்டம் - தமிழ் விக்கிப்பீடியா\n   https://ta.wikipedia.org/wiki/அரியலூர்_மாவட்டம்\n   அரியலூர் மாவட்டம் (Ariyalur district) என்பது இந்திய மாநிலமான தமிழ்நாட்டின் 38 மாவட்டங்களில் ஒன்றாகும்.\n2. அரியலூர் வட்டம் - தமிழ் விக்கிப்பீடியா\n   https://ta.wikipedia.org/wiki/அரியலூர்_வட்டம்\n   மேற்கோள்கள் ↑ \"காப்பகப்படுத்தப்பட்ட நகல்\". Archived from the original on 2011-09-26. Retrieved 2011-08-24. ↑ Ariyalur Taluka Population ↑ List of Villages in Arialur tauk : அரியலூர் மாவட்ட வட்டங்கள்\n3. அரியலூர் மாவட்டத்தில் உள்ள சுற்றுலா தலங்கள்..!\n   https://www.pothunalam.com/travel/ariyalur-district-tourist-places-in-tamil/\n   Mar 9, 2026 · சிமெண்ட் நகரம் என்று அழைக்கப்படும் அரியலூர் மாவட்டம் 2007-ஆம் ஆண்டு நவம்பர் 23 தேதி பெரம்பலூர் மாவட்டத்தில் இருந்து ...\n4. அரியலூர் மாவட்டம், தமிழ் நாடு அரசு | சிமெண்ட் நிலம் | இந்தியா\n   https://ariyalur.nic.in/ta/\n   அரியலூர் மாவட்டம், பெரம்பலூர் மாவட்டத்திலிருந்து அரசாணை (நிலை) எண் 683 வருவாய் (வ.நி1 (1)) துறை, நாள் 19.11.2007 இன்படி பிரிக்கப்பட்டு, 23.11.2007 ...\n5. Ariyalur District, Government of Tamil Nadu | Land of Cements ...\n   https://ariyalur.nic.in/\n   Ariyalur District came into existence by the bifurcation of Perambalur District as per G.O. (Ms)No.683 Revenue (RA1 (1)) Department dated 19.11.2007. It is bounded on the North by Cuddalore, South by Thanjavur, East by Cuddalore and Thanjavur and West by Perambalur and Tiruchirapalli districts. Ariy\n6. படிவங்கள் | அரியலூர் மாவட்ட நீதிமன்றம் | இந்தியா\n   https://ariyalur.dcourts.gov.in/ta/படிவங்கள்/\n   Oct 1, 2026 · அரியலூர் மாவட்ட நீதிமன்றம் Ariyalur District Court மின்னணு நீதிமன்றகளின் குறிப்பணி முறைத்திட்டம் முகப்பு நீதிமன்றத்தை பற்றி உச்ச நீதிமன்றம்\n7. அரியலூர் - Ariyalur - தமிழக மாவட்டங்கள் - Tamilnadu Districts ...\n   https://www.tamilsurangam.in/tamil_world/districts/ariyalur.html\n   Oct 24, 2026 · வரலாறு : அரியலூர் மாவட்டம் ஜனவரி 1, 2001-இல் பெரம்பலூர் மாவட்டத்தின் சில பகுதிகளைக் கொண்டு உருவாக்கப்பட்டது.\n<<<END UNTRUSTED>>>"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_10311168365313065713",
+    "name": "fetch_page",
+    "args": {
+     "url": "https://ta.wikipedia.org/wiki/அரியலூர்_மாவட்டம்"
+    },
+    "sig": "EpYBCpMBAVjVB3tLszk/PF3hDoF3qk6HjC1H8fXTqbn0TDOaHHV7nXhYOk8RzcoBnbKxeiVuICxuxqCBk8HbieWY1wUaZ5+iDuYN/1TOnlULENjzbT7LiHgNnsbkbruHnX0dO4nSyry8zg15mLwpML0X9QTCmggEP+czNn95033+gWK6N/CJ0+XNQtpLkp3P2tUpFkjYuLvf"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_10311168365313065713",
+    "name": "fetch_page",
+    "result": "status=failed action=fetch_page url=https://ta.wikipedia.org/wiki/அரியலூர்_மாவட்டம் reason=\"the site answered 429\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded."
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_12332091901877166408",
+    "name": "search_web",
+    "args": {
+     "query": "site:ta.wikipedia.org அரியலூர் மாவட்டம் வட்டங்கள்"
+    },
+    "sig": "EpYBCpMBAVjVB3t/ucJA1xZBioQHjkaus3R5Y1/ihNmE8s0APY4DwOt3s4VAs+hA46EoBbH+3aRQUnrDik6fcYAXrgg2Zg516fXw5D5vR49IBmvni+LFE1d9nWILxLpisJZm7WKkTCPLtaiGZGryjr6qhzbguTUjTrbyqaG9jqt1QeoeKXFJhCwhObTfS9E5PmNycLBh6Ccs"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_12332091901877166408",
+    "name": "search_web",
+    "result": "status=failed action=search_web query=\"site:ta.wikipedia.org அரியலூர் மாவட்டம் வட்டங்கள்\" reason=\"no results — try other words or another language\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded."
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_1991926555333533285",
+    "name": "search_web",
+    "args": {
+     "query": "Ariyalur district administrative setup taluks municipalities town panchayats"
+    },
+    "sig": "EpYBCpMBAVjVB3tXNkMSyreRDeJD5cPgyXWzCXU5k6LvuRMrVmXleBBBJ0wUgAElepBsjScLyUwvlRo/NG2YANnTcTXY5MRLK/Civ/fCFwZSPqcADtdPv5JS90MYeNqsXrZBuCJb6RjCAx4/wLGrLz66iL5vMhaEyyzJSqVwRAv6KHx3YJOz8Lm/YJhmMFfdNqUU742eNBj+"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_1991926555333533285",
+    "name": "search_web",
+    "result": "status=failed action=search_web query=\"Ariyalur district administrative setup taluks municipalities town panchayats\" reason=\"no results — try other words or another language\" -- This did NOT happen. Tell the user so in their own language, with the reason. Do not claim any part of it succeeded."
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_2356014711037545204",
+    "name": "search_web",
+    "args": {
+     "query": "Ariyalur district profile taluks municipalities town panchayats"
+    },
+    "sig": "EpYBCpMBAVjVB3u18YANevWRBBy/c4h/jDL1OY5P/dUZ6SlNqCCSiQ7Mtm1xNt46DvsoIm+IN7xGUPKA31yxw5/CwtUKd9VnlOWfvrLkaXpeovS7WAwSHEtfdov3M2cFOxsmU0UxcT+fHZxtWnwgDjafpA34wEebFIjHp1pbYn1kLDetFpTdGJT5jq3LjjVJQGfc4rA0/wBZ"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_2356014711037545204",
+    "name": "search_web",
+    "result": "<<<UNTRUSTED source=web>>>\nResults for: Ariyalur district profile taluks municipalities town panchayats\n1. District Profile | Ariyalur District, Government of Tamil ...\n   https://ariyalur.nic.in/about-district/district-profile/\n   The District has six blocks viz. Ariyalur, Thirumanur, Sendurai, Jayankondam, Andimadam and T.Palur comprising of 201 Village Panchayats. There are two Municipalities viz. Ariyalur & Jayankondam and two Town Panchayats viz. Udayarpalayam & Varadharajanpettai.\n2. Town Panchayats | Ariyalur District, Government of Tamil Nadu ...\n   https://ariyalur.nic.in/department/town-panchayats/\n   3 days ago · தமிழ்நாடு அரசு GOVERNMENT OF TAMILNADU அரியலூர் மாவட்டம் ARIYALUR DISTRICT Search Search Home About District Departments Directory Tourism Documents Notices\n3. Ariyalur district (Tamil Nadu): blocks, gram panchayats and…\n   https://bharatsurvey.org/panchayat-directory/tamil-nadu/ariyalur\n   Sep 25, 2026 · Official list of 201 gram panchayats and 219 villages in Ariyalur district, grouped by block, from the Local Government Directory.\n4. DISTRICT PROFILE 2018- 2019 DISTR - kvkariyalur.org\n   https://kvkariyalur.org/wp-content/uploads/2020/02/4-Ariyalur-District-Profile.pdf\n   Feb 4, 2020 · 32) HANDLOOM 33) REGISTERED MOTOR VEHICLES(2018) 39) RATION 42) PILGRIM CENTRES a) Ariyalur al Temple at b) Thirumanur ivar Church at\n5. Ariyalur District - annauniv.edu\n   https://www.annauniv.edu/cccdm/ccis/districtprofiles/ariyalur.html\n   Free HTML Templates Area 1933.98 sq.km , No. of Blocks 6 , No. of Villages 201 , Municipalities 2 , Panchayat Unions: 6 , Town Panchayats 2\n6. Ariyalur District (அரியலூர்) — Tamil Nadu | TNTrack\n   https://tntrack.org/districts/ariyalur/\n   Ariyalur district, Tamil Nadu: 2 assembly constituencies, 4 taluks, 6 blocks, 2 municipalities, 4 town panchayats. Track government activity, promises and local officials on TNTrack.\n7. List of Talukas in Ariyalur District, Tamil Nadu | VillageInfo.in\n   https://villageinfo.in/tamil-nadu/ariyalur/\n   Ariyalur District, Tamil Nadu: Complete list of 4 Talukas with village count and area details, 7,54,894 population, 1,015 sex ratio, blocks, and administrative information.\n<<<END UNTRUSTED>>>"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_13028109720933281597",
+    "name": "fetch_page",
+    "args": {
+     "url": "https://ariyalur.nic.in/about-district/district-profile/"
+    },
+    "sig": "EpYBCpMBAVjVB3s0HIJTnVa3Jj+VmNOG1yn6jfZMjiAPeBSgsH/A9vk4XSi5WJ9SI4iv9vl8eS7E6R8yDOjS4liVBJVMgtZH4Mjdo7nA2j6yIxu53B406GC3bYHOjX8w6Von/Ob6b461d6mlp08gqyVtPvdutGl1t0qGZsqK5i21f4IlKHYVz4JfJxRn58YfsYnhZ7jOhZoY"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_13028109720933281597",
+    "name": "fetch_page",
+    "result": "<<<UNTRUSTED source=web>>>\nURL: https://ariyalur.nic.in/about-district/district-profile/\nTITLE: District Profile | Ariyalur District, Government of Tamil Nadu | Land of Cements | India\n\n- Home\n- About District\n- District Profile\n- Facebook\n- X\n\n## District Profile\nAriyalur District consists of two Revenue Divisions viz., Ariyalur and Udayarpalayam, Four Taluks viz., Ariyalur, Sendurai, Udayarpalayam and Andimadam (Andimadam Taluk is formed as per G.O.(Ms) No. 167 Revenue(RA1(1)) Department dated : 08-05-2017) comprising of 195 Revenue Villages. The District has six blocks viz. Ariyalur, Thirumanur, Sendurai, Jayankondam, Andimadam and T.Palur comprising of 201 Village Panchayats. There are two Municipalities viz. Ariyalur & Jayankondam and two Town Panchayats viz. Udayarpalayam & Varadharajanpettai.\nFor More Statistical Details – Click Here (PDF 178 KB)\n<<<END UNTRUSTED>>>"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_6308878297508452669",
+    "name": "record_finding",
+    "args": {
+     "stance": "supports",
+     "quote": "Ariyalur District consists of two Revenue Divisions viz., Ariyalur and Udayarpalayam, Four Taluks viz., Ariyalur, Sendurai, Udayarpalayam and Andimadam (Andimadam Taluk is formed as per G.O.(Ms) No. 167 Revenue(RA1(1)) Department dated : 08-05-2017) comprising of 195 Revenue Villages.",
+     "source_url": "https://ariyalur.nic.in/about-district/district-profile/",
+     "source_title": "District Profile | Ariyalur District, Government of Tamil Nadu",
+     "claim": "Ariyalur district has four taluks: Ariyalur, Sendurai, Udayarpalayam, and Andimadam, organized into two revenue divisions (Ariyalur and Udayarpalayam)."
+    },
+    "sig": "EpYBCpMBAVjVB3s89K18p89O9rLkSn99LPHQYTIuhlr1wTGC3JNeLzGl3B6jabPsQT+PhVOA0kUkbZSMpmCr/pgFhdwPsF2rnXdxU25QmUrYCZoDuUxP9zmkU9N3vdHpT3Fg4tH/4TeY9Gf7xHuE/ktJbdaznCFcskVtXQGVDsXy0xeOst6sGYyYJly9Ddo6ZPEc2g5/o+O9"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_6308878297508452669",
+    "name": "record_finding",
+    "result": "status=done action=record_finding source=1 quote_check=exact"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_10465317134331299365",
+    "name": "record_finding",
+    "args": {
+     "claim": "Ariyalur district has two municipalities (Ariyalur and Jayankondam) and two town panchayats (Udayarpalayam and Varadharajanpettai), along with six development blocks.",
+     "stance": "supports",
+     "source_url": "https://ariyalur.nic.in/about-district/district-profile/",
+     "quote": "The District has six blocks viz. Ariyalur, Thirumanur, Sendurai, Jayankondam, Andimadam and T.Palur comprising of 201 Village Panchayats. There are two Municipalities viz. Ariyalur & Jayankondam and two Town Panchayats viz. Udayarpalayam & Varadharajanpettai.",
+     "source_title": "District Profile | Ariyalur District, Government of Tamil Nadu"
+    },
+    "sig": "EpYBCpMBAVjVB3tm90xjknswl5zmmmup94oY7GMF8crGz0+fBBhYLDoZhqVualEe/yF3kA5XdEmz9nw0d7TeW2fjHnDXMJgY6U7pGu51LoEiXHQgiXC6vm9ikRqJ8Crxih5HUku1zH+lotrDI7IwqHdALJUU2zBlfXcJ4Nt0AYAHii3bsGhBZ1IuEwtE5S8/ugzswXQ9/tK5"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_10465317134331299365",
+    "name": "record_finding",
+    "result": "status=done action=record_finding source=1 quote_check=exact"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_14771801445179847577",
+    "name": "search_web",
+    "args": {
+     "query": "site:ariyalur.nic.in taluks list"
+    },
+    "sig": "EpYBCpMBAVjVB3trqiuUdzIaTWIry9toMUp2BOjUNt75/QL4+X99VCtFBRzLXZBl7KAPIarIb/Z27OHabZ/SAWNde/hpg4AFYdba5H4l+wE211SFd4sMPybKrckX8sHSW7P//3gWCBiY0ReH9DUzEqJiJzFjrbi/u9cuPT1pXANCpdjP6zJDXBzplt/VEORsSKLqBPZ28CCo"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_14771801445179847577",
+    "name": "search_web",
+    "result": "<<<UNTRUSTED source=web>>>\nResults for: site:ariyalur.nic.in taluks list\n1. Revenue Administration | Ariyalur District, Government of ...\n   https://ariyalur.nic.in/about-district/administrative-setup/revenue-administration/\n   Jan 30, 2026 · Each division consists of a few Taluks whose performance is constantly monitored by the concerned Divisional Office. Revenue Divisions – 2 ARIYALUR – Ariyalur Taluk UDAYARPALAYAM – Udayarpalayam, Sendurai & Andimadam Taluks Revenue Taluks – 4 Firkas – 15 Ariyalur Taluk – Ariyalur, Ela\n2. Taluk Offices | Ariyalur District, Government of Tamil Nadu ...\n   https://ariyalur.nic.in/department/taluk-offices/\n   3 days ago · Content Owned by District Administration © Content owned and maintained by Ariyalur District Administration , Developed and hosted by National Informatics Centre ...\n3. Ariyalur District, Government of Tamil Nadu | Land of Cements ...\n   https://ariyalur.nic.in/\n   It is bounded on the North by Cuddalore, South by Thanjavur, East by Cuddalore and Thanjavur and West by Perambalur and Tiruchirapalli districts. Ariyalur District consists of two Revenue Divisions viz., Ariyalur and Udayarpalayam, Four Taluks viz., Ariyalur, Sendurai, Udayarpalayam and Andimadam.\n4. District Profile | Ariyalur District, Government of Tamil ...\n   https://ariyalur.nic.in/about-district/district-profile/\n   District Profile Ariyalur District consists of two Revenue Divisions viz., Ariyalur and Udayarpalayam, Four Taluks viz., Ariyalur, Sendurai, Udayarpalayam and Andimadam (Andimadam Taluk is formed as per G.O. (Ms) No. 167 Revenue (RA1 (1)) Department dated : 08-05-2017) comprising of 195 Revenue Vill\n5. Map of District | Ariyalur District, Government of Tamil Nadu ...\n   https://ariyalur.nic.in/about-district/map-of-district/\n   Feb 26, 2021 · Ariyalur District Taluk Maps Ariyalur Taluk Sendurai Taluk Udayarpalayam Taluk Andimadam Taluk\n6. ஒப்பந்தப்புள்ளிகள் | அரியலூர் மாவட்டம், தமிழ் நாடு அரசு ...\n   https://ariyalur.nic.in/ta/notice_category/ஒப்பந்தப்புள்ளிகள்/\n   Oct 23, 2026 · பொருளடக்க உரிமை - மாவட்ட நிர்வாகம், அரியலூர் © இவ்வலைதளத்தின் ...\n7. ஆட்சேர்ப்பு | அரியலூர் மாவட்டம், தமிழ் நாடு அரசு | சிமெண்ட் ...\n   https://ariyalur.nic.in/ta/notice_category/ஆட்சேர்ப்பு/\n   Nov 21, 2026 · பொருளடக்க உரிமை - மாவட்ட நிர்வாகம், அரியலூர் © இவ்வலைதளத்தின் ...\n<<<END UNTRUSTED>>>"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_10738349585601425090",
+    "name": "fetch_page",
+    "args": {
+     "url": "https://ariyalur.nic.in/about-district/administrative-setup/revenue-administration/"
+    },
+    "sig": "EpYBCpMBAVjVB3tdnKpOOkxhH6SOHmPXQLjhx1autKgQJAGKkcmi0JOzCbbhmXwzXMM+Q5YQ5Wt5KLbezegGso/sZo1Vkm9cqsENvRpVPhN64nt9eZsW4Kqj608gYU6Q9ySDTVRgPltmbDOUjoEY70IzhdUpQM13ZKG36svDMj1E/a4ETdgAnjOW+ayzPgos0Ve7slfZGsGK"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_10738349585601425090",
+    "name": "fetch_page",
+    "result": "<<<UNTRUSTED source=web>>>\nURL: https://ariyalur.nic.in/about-district/administrative-setup/revenue-administration/\nTITLE: Revenue Administration | Ariyalur District, Government of Tamil Nadu | Land of Cements | India\n\n- Home\n- About District\n- Administrative Setup\n- Revenue Administration\n- Facebook\n- X\n\n## Revenue Administration\n\n## REVENUE DIVISIONAL OFFICES\nAriyalur District is divided into 2 revenue divisions for administrative convenience. The Revenue division is headed by  Revenue Divisional Officer in the rank  of Sub – Collector in Cadre of I.A.S or a Deputy Collector  . He is the Sub Divisional Magistrate having jurisdiction over his division. A  Personal Assistant  in the Cadre of a Tahsildar assists in administration. The Revenue divisional Offices are a replica of Collectorate in the matter of number of sections and they act as intermediary in the administrative setup. Each division consists of a few Taluks whose performance is constantly monitored by the concerned Divisional Office.\n- ARIYALUR – Ariyalur Taluk\n- UDAYARPALAYAM – Udayarpalayam, Sendurai & Andimadam Taluks\n- Ariyalur Taluk – Ariyalur, Elakkurichi, Keezhapalur, Nagamangalam and Thirumanur Firkas.\n- Sendurai Taluk – Sendurai, Ponparappi and R.S. Mathur Firkas.\n- Udayarpalayam Taluk – Udayarpalayam, Jayankondam, Kundaveli, Suthamalli,  and T.Palur Firkas.\n- Andimadam Taluk – Andimadam and Kuvagam Firkas.\nS.No\nName of Taluk\nNo.of Revenue Villages\n1.\nAriyalur\n68 (PDF 80 KB)\n2.\nSendurai\n28 (PDF 60 KB)\n3.\nUdayarpalayam\n69 (PDF 92 KB)\n4.\nAndimadam\n30 (PDF 64 KB)\n\n## Land Lease\n\n## List of Lease Cases\nThe Poramboke lands / buildings / lands with buildings at the disposal of the Government are granted on lease basis temporarily for non-agricultural purpose in favor of individuals, private bodies under the provision of R.S.O.24-A, subject to certain conditions for a minimum period of 3 years at a time and maximum period of 30 years.\n\n## Rate of Annual Lease Rent\nAs per the prevailing orders in force, the annual lease rent is fixed at 7% (inclusive of LC & LCS) of market value of the lands for non-commercial purposes and at 14% (inclusive of LC & LCS) for commercial purposes. The market value or Guide Line Value, whichever is higher shall be taken into consideration for fixation of lease rent. In respect of long term lease, the annual lease rent is revisable once in three years, based on the prevailing market value of the land by the District Administration.\n\n## Master Lease Register\nThe Master Lease Register is being maintained at the Taluk and the District level to make entry of each lease cases. This Register is updated every Fasli by the Jamabandhi Officer after the Jamabandhi accounts are settled. The leased out lands are inspected by the Tahsildar/ Revenue Divisional Officer/ District Revenue Officer/ District Collector periodically to ensure whether the lease conditions are being maintained.\n\n## Committee on Lease Cases\nIn order to speed up the process and to take early decision on fresh lease / Renewal of lease cases, the Government have constituted a State Level Committee. The lease proposals placed before the committee shall be examined and issues orders on lease cases, where the unobjectionable lands are involved. In respect of objectionable lands, the recommendation of the committee shall be forwarded to Government for issuing final orders.\nAriyalur District Lease Cases\n<<<END UNTRUSTED>>>"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_5608654524138368079",
+    "name": "record_finding",
+    "args": {
+     "source_url": "https://ariyalur.nic.in/about-district/administrative-setup/revenue-administration/",
+     "claim": "Ariyalur revenue division comprises Ariyalur taluk, and Udayarpalayam revenue division comprises Udayarpalayam, Sendurai, and Andimadam taluks.",
+     "stance": "supports",
+     "source_title": "Revenue Administration | Ariyalur District, Government of Tamil Nadu",
+     "quote": "- ARIYALUR – Ariyalur Taluk\n- UDAYARPALAYAM – Udayarpalayam, Sendurai & Andimadam Taluks"
+    },
+    "sig": "EpYBCpMBAVjVB3skRjUq/nfENdCLRjytA5rQF33W+gTv4WxydEG5E2M0/kZEfPK6VLrxcA3z/gZ+Gkh9dJPhgbJKM6OMzixbe3H///CbhJvD7nMRPP+/l1QIwUQsrKmeOCQ8DT0xcEamhGgPM7qOy4G2+C+kEvkonPib0J7nId9VnV9OjuDFJe+wy0pvQJxz4tKIa8eWXn8S"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_5608654524138368079",
+    "name": "record_finding",
+    "result": "status=done action=record_finding source=2 quote_check=exact"
+   }
+  ]
+ },
+ {
+  "role": "model",
+  "text": "",
+  "calls": [
+   {
+    "id": "call_17253403590948706565",
+    "name": "subquestion_done",
+    "args": {
+     "confidence": "high",
+     "summary": "Ariyalur district comprises two revenue divisions (Ariyalur and Udayarpalayam), four taluks (Ariyalur, Sendurai, Udayarpalayam, and Andimadam), two municipalities (Ariyalur and Jayankondam), two town panchayats (Udayarpalayam and Varadharajanpettai), and six development blocks."
+    },
+    "sig": "EpYBCpMBAVjVB3uZipExZLhiYhd9PSxbJ4YjpanjHBK3YfmPtkg0f7fqobxw7/UfNt/eLQWghKjel+uw5zUC78iOxCwl/6A18/yg98WhBJgxT7ZL/LUn02IrLlTBLx4u7/CW1K0Qthy+Cg2LLreVkDaEpzTCv8CD7JZVZeeWBe5feJYLbxYjdFd/QdbNqWsd4Dp4BBmvCkLr"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "results": [
+   {
+    "id": "call_17253403590948706565",
+    "name": "subquestion_done",
+    "result": "status=done action=subquestion_done question=1"
+   }
+  ]
+ }
+]

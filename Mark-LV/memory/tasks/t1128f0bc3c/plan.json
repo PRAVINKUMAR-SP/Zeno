@@ -1,0 +1,64 @@
+{
+ "goal": "Provide a comprehensive and culturally detailed guide in Tamil on all key towns in Ariyalur district, their economic/natural specialties, and cultural/historical significance.",
+ "language": "Tamil",
+ "complete": "A detailed profile in Tamil covering the major towns and urban/historical settlements of Ariyalur district (Ariyalur, Jayankondam, Gangaikonda Cholapuram, Udayarpalayam, Sendurai, Andimadam, Varadarajanpettai, and Thirumanur), highlighting their administrative status, geographic/economic specialties (e.g., limestone/cement, cashews, handlooms), archaeological/paleontological significance (fossils, Chola architecture), and cultural heritage (temples, palaces, festivals).",
+ "subqs": [
+  {
+   "id": 1,
+   "q": "What are the administrative municipalities, town panchayats, and taluk headquarters in Ariyalur district?",
+   "queries": [
+    "Ariyalur district municipalities town panchayats taluks",
+    "அரியலூர் மாவட்டம் வட்டங்கள் பேரூராட்சிகள் நகராட்சிகள்",
+    "Ariyalur district portal administrative setup"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 2,
+   "q": "What are the specialties and cultural significance of Ariyalur town and surrounding fossil sites?",
+   "queries": [
+    "Ariyalur town significance cement fossils Kaliyaperumal temple",
+    "அரியலூர் நகரம் தொல்லியல் கல்மரங்கள் சிறப்பு"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 3,
+   "q": "What are the historical and cultural specialties of Jayankondam and Gangaikonda Cholapuram?",
+   "queries": [
+    "Jayankondam cashew textile trade Gangaikonda Cholapuram history",
+    "ஜெயங்கொண்டம் கங்கைகொண்ட சோழபுரம் வரலாறு சிறப்பு"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  },
+  {
+   "id": 4,
+   "q": "What are the specialties and cultural heritage of Udayarpalayam, Andimadam, Sendurai, Varadarajanpettai, and other notable towns?",
+   "queries": [
+    "Udayarpalayam palace history temples Sendurai Andimadam Varadarajanpettai",
+    "உடையார்பாளையம் அரண்மனை வரலாறு ஆண்டிமடம் வரதராஜன்பேட்டை"
+   ],
+   "status": "pending",
+   "rounds": 0,
+   "summary": "",
+   "confidence": "",
+   "nudged": false,
+   "gap": false
+  }
+ ]
+}
