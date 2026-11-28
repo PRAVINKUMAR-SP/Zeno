@@ -222,6 +222,91 @@ class TestWhatsAppAutoResponder(unittest.TestCase):
             self.assertIn("status=done", res_stop)
             self.assertIn("stop_auto_reply", res_stop)
 
+    def test_11_startup_baseline_ignores_historical_chats(self):
+        """Verify baseline_on_startup ignores all chats on cycle 1 and only replies to fresh incoming chats."""
+        spoken_messages = []
+        self.bot.set_voice_callback(lambda txt: spoken_messages.append(txt))
+        self.bot.config.baseline_on_startup = True
+        self.bot.config.mode = AutoReplyMode.AUTOPILOT
+        self.bot._baseline_done = False
+
+        # Cycle 1: 3 historical chats are present
+        self.mock_mgr.read_unread_messages.return_value = {
+            "ok": True,
+            "conversations": [
+                {"sender": "Kutty", "snippet": "Old message 1", "timestamp": "10:15 am"},
+                {"sender": "Hari", "snippet": "Old message 2", "timestamp": "10:03 am"},
+                {"sender": "Elavarasan", "snippet": "Old message 3", "timestamp": "Yesterday"},
+            ]
+        }
+
+        cycle_1_handled = self.bot.poll_once()
+        # Zero messages sent on cycle 1 (all baselined)
+        self.assertEqual(len(cycle_1_handled), 0)
+        self.assertTrue(self.bot._baseline_done)
+        self.mock_mgr.send_verified_message.assert_not_called()
+
+        # Cycle 2: Same old messages remain -> still zero sent
+        cycle_2_handled = self.bot.poll_once()
+        self.assertEqual(len(cycle_2_handled), 0)
+        self.mock_mgr.send_verified_message.assert_not_called()
+
+        # Cycle 3: Fresh message arrives from Kutty
+        self.mock_mgr.read_unread_messages.return_value = {
+            "ok": True,
+            "conversations": [
+                {"sender": "Kutty", "snippet": "Brand new urgent message", "timestamp": "5:30 pm"},
+                {"sender": "Hari", "snippet": "Old message 2", "timestamp": "10:03 am"},
+            ]
+        }
+        self.mock_mgr.prepare_reply.return_value = {
+            "approval_id": "wa_fresh_1",
+            "suggested_reply": "Got it, looking into it now.",
+            "warning": None,
+        }
+        self.mock_mgr.send_verified_message.return_value = DeliveryReport(
+            contact="Kutty",
+            text="Got it, looking into it now.",
+            state=MessageState.SENT,
+            verified=True,
+            detail="Sent to Kutty",
+        )
+
+        cycle_3_handled = self.bot.poll_once()
+        self.assertEqual(len(cycle_3_handled), 1)
+        self.assertEqual(cycle_3_handled[0]["sender"], "Kutty")
+        self.mock_mgr.send_verified_message.assert_called_once_with("Kutty", "Got it, looking into it now.")
+        self.assertEqual(self.bot.stats["replies_sent"], 1)
+
+        # Spoken announcement verified
+        self.assertTrue(any("Kutty" in msg and "Got it" in msg for msg in spoken_messages))
+
+    def test_12_voice_announcements_localization(self):
+        """Verify format announcements in English, Tamil, Tanglish, and Hindi."""
+        # English
+        self.bot.config.language = "en"
+        en_text = self.bot._format_announcement("Kutty", "Hello", "Noted, thank you.")
+        self.assertIn("Kutty", en_text)
+        self.assertIn("Noted, thank you.", en_text)
+
+        # Tamil
+        self.bot.config.language = "ta"
+        ta_text = self.bot._format_announcement("Kutty", "Hello", "Noted, thank you.")
+        self.assertIn("Kutty", ta_text)
+        self.assertIn("reply", ta_text.lower())
+
+        # Tanglish
+        self.bot.config.language = "tanglish"
+        tg_text = self.bot._format_announcement("Kutty", "Hello", "Noted, thank you.")
+        self.assertIn("Kutty", tg_text)
+        self.assertIn("send pannanga", tg_text)
+
+        # Hindi
+        self.bot.config.language = "hi"
+        hi_text = self.bot._format_announcement("Kutty", "Hello", "Noted, thank you.")
+        self.assertIn("Kutty", hi_text)
+        self.assertIn("bheja", hi_text)
+
 
 if __name__ == "__main__":
     unittest.main()

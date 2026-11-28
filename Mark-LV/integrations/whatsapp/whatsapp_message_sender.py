@@ -9,6 +9,7 @@ import time
 from typing import Optional, Tuple, Any
 
 import pyperclip
+import win32con
 import win32gui
 import win32process
 
@@ -70,6 +71,7 @@ class WhatsAppMessageSender:
     def send_message(self, contact_name: str, message_text: str) -> DeliveryReport:
         """
         Send message into the currently open conversation and observe its delivery status.
+        Preserves background state and returns focus to the user's active window after sending.
         """
         if not self.main_window:
             return DeliveryReport(
@@ -84,18 +86,40 @@ class WhatsAppMessageSender:
         detector = WhatsAppDetector()
         hwnd = detector.find_desktop_window()
 
+        user32 = ctypes.windll.user32
+        prev_hwnd = user32.GetForegroundWindow()
+        was_iconic = bool(win32gui.IsIconic(hwnd)) if hwnd else False
+
+        # If WhatsApp is minimized, restore it briefly so input controls are rendered on desktop
         if hwnd:
+            if was_iconic:
+                try:
+                    win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+                    time.sleep(0.3)
+                except Exception:
+                    pass
             detector.bring_to_front(hwnd)
-            time.sleep(0.3)
+            time.sleep(0.15)
+
+        attached = False
+        cur_tid = None
+        tid = None
 
         try:
+            input_box = self._find_message_input_box()
+
             # 1. Focus input box via mouse click and/or UIA set_focus
             if hwnd:
                 try:
-                    rect = win32gui.GetWindowRect(hwnd)
-                    click_x = max(rect[0] + 500, min(rect[2] - 120, (rect[0] + 450 + rect[2] - 80) // 2))
-                    click_y = rect[3] - 45
-                    user32 = ctypes.windll.user32
+                    if input_box:
+                        r = input_box.rectangle()
+                        click_x = (r.left + r.right) // 2
+                        click_y = (r.top + r.bottom) // 2
+                    else:
+                        rect = win32gui.GetWindowRect(hwnd)
+                        click_x = max(rect[0] + 500, min(rect[2] - 120, (rect[0] + 450 + rect[2] - 80) // 2))
+                        click_y = rect[3] - 45
+
                     user32.SetCursorPos(click_x, click_y)
                     time.sleep(0.05)
                     MOUSEEVENTF_LEFTDOWN = 0x0002
@@ -103,11 +127,10 @@ class WhatsAppMessageSender:
                     user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
                     time.sleep(0.05)
                     user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
-                    time.sleep(0.15)
+                    time.sleep(0.1)
                 except Exception as e:
                     logger.debug(f"Direct click notice: {e}")
 
-            input_box = self._find_message_input_box()
             if input_box:
                 try:
                     input_box.set_focus()
@@ -116,21 +139,19 @@ class WhatsAppMessageSender:
                         input_box.click_input()
                     except Exception:
                         pass
-                time.sleep(0.15)
+                time.sleep(0.1)
 
             # 2. Copy message text to clipboard
             pyperclip.copy(message_text)
 
             # 3. Attach thread input and dispatch Ctrl+V + ENTER
-            user32 = ctypes.windll.user32
-            attached = False
             if hwnd:
                 try:
                     tid, _ = win32process.GetWindowThreadProcessId(hwnd)
                     cur_tid = ctypes.windll.kernel32.GetCurrentThreadId()
                     attached = bool(user32.AttachThreadInput(cur_tid, tid, True))
                     user32.SetForegroundWindow(hwnd)
-                    time.sleep(0.1)
+                    time.sleep(0.08)
                 except Exception:
                     pass
 
@@ -145,19 +166,40 @@ class WhatsAppMessageSender:
                 time.sleep(0.05)
                 user32.keybd_event(VK_V, 0, 2, 0)
                 user32.keybd_event(VK_CONTROL, 0, 2, 0)
-                time.sleep(0.2)
+                time.sleep(0.15)
 
                 # Send Enter
                 user32.keybd_event(VK_RETURN, 0, 0, 0)
                 time.sleep(0.05)
                 user32.keybd_event(VK_RETURN, 0, 2, 0)
-                time.sleep(0.5)
+                time.sleep(0.4)
             finally:
-                if attached:
+                if attached and cur_tid and tid:
                     try:
                         user32.AttachThreadInput(cur_tid, tid, False)
                     except Exception:
                         pass
+
+                # ── Keep WhatsApp in Background & Restore User Foreground Window ──
+                if hwnd:
+                    try:
+                        if was_iconic:
+                            # WhatsApp was minimized -> restore minimized state so screen stays clean
+                            win32gui.ShowWindow(hwnd, win32con.SW_MINIMIZE)
+                        else:
+                            # WhatsApp was in background -> push down in z-order
+                            SWP_NOSIZE = 0x0001
+                            SWP_NOMOVE = 0x0002
+                            SWP_NOACTIVATE = 0x0010
+                            HWND_BOTTOM = 1
+                            user32.SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+
+                        # Immediately restore user's previous foreground window
+                        if prev_hwnd and prev_hwnd != hwnd and win32gui.IsWindow(prev_hwnd):
+                            user32.SetForegroundWindow(prev_hwnd)
+                            user32.BringWindowToTop(prev_hwnd)
+                    except Exception as e:
+                        logger.debug(f"Window background restoration notice: {e}")
 
             # 4. Hand off to status verifier to observe the actual bubble & checkmarks
             return self.status_verifier.verify_delivery(contact_name, message_text)

@@ -97,6 +97,16 @@ class WhatsAppManager:
         if not connected:
             return {"ok": False, "status": "NOT_CONNECTED", "message": msg}
 
+        # Fast path: Check if conversation is ALREADY active with this contact
+        is_active, active_name = self.contact_mgr.verify_active_chat_header(contact_name)
+        if is_active:
+            return {
+                "ok": True,
+                "status": "EXACT_MATCH",
+                "contact": active_name,
+                "message": f"Conversation with {active_name} is already open."
+            }
+
         match_status, candidates, wrapper = self.contact_mgr.search_contact(contact_name)
 
         if match_status == "EXACT_MATCH" and wrapper:

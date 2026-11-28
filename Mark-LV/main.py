@@ -3182,10 +3182,11 @@ def main():
             mode=AutoReplyMode.AUTOPILOT,
             allowed_contacts=["*"],
             poll_interval_sec=8.0,
-            cooldown_sec=120.0
+            cooldown_sec=120.0,
+            baseline_on_startup=True,
         )
         wa_bot.start(wa_config)
-        print("[ZENO] 💬 WhatsApp AI Quick-Response Automation ACTIVE (Autopilot Mode)")
+        print("[ZENO] 💬 WhatsApp AI Quick-Response Automation ACTIVE (Autopilot Mode, Background)")
     except Exception as e:
         print(f"[ZENO] WhatsApp daemon notice: {e}")
     ui = JarvisUI("face.png")
@@ -3195,6 +3196,10 @@ def main():
         ui.wait_for_api_key()
         jarvis = JarvisLive(ui)
         holder["jarvis"] = jarvis
+        try:
+            wa_bot.set_voice_callback(jarvis.plugin_say)
+        except Exception:
+            pass
         try:
             asyncio.run(jarvis.run())
         except KeyboardInterrupt:

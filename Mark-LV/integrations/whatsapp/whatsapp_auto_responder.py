@@ -39,14 +39,22 @@ class AutoResponderConfig:
     busy_message: str = "I am currently busy in a meeting. I will get back to you shortly."
     language: str = "en"          # en, ta, hi, tanglish
     max_auto_replies_per_hour: int = 20
+    baseline_on_startup: bool = False  # When True, records existing chats on startup & only replies to newly arrived messages
 
 
 class WhatsAppAutoResponder:
     """Autonomous message reader, AI reply preparer, and verified auto-sender."""
 
-    def __init__(self, manager=None, notify_callback: Optional[Callable[[str], None]] = None):
+    def __init__(
+        self,
+        manager=None,
+        notify_callback: Optional[Callable[[str], None]] = None,
+        voice_callback: Optional[Callable[[str], None]] = None,
+    ):
         self.manager = manager
         self.notify = notify_callback or (lambda msg: logger.info(f"[AutoResponder] {msg}"))
+        self._voice_callback = voice_callback
+        self._baseline_done = False
 
         self.config = AutoResponderConfig()
         self._thread: Optional[threading.Thread] = None
@@ -72,6 +80,56 @@ class WhatsAppAutoResponder:
         # Cache file to remember handled messages across restarts
         self._cache_file = os.path.expanduser(r"~\.zeno\whatsapp_auto_cache.json")
         self._load_cache()
+
+    def set_voice_callback(self, cb: Optional[Callable[[str], None]]):
+        """Set or update the speech channel (e.g. jarvis.plugin_say)."""
+        self._voice_callback = cb
+
+    def _speak(self, text: str):
+        """Announce text asynchronously using voice callback and Windows SAPI SpVoice."""
+        if not text:
+            return
+
+        # 1. Spoken callback into ZENO live stream (if connected)
+        if self._voice_callback:
+            try:
+                self._voice_callback(text)
+            except Exception as e:
+                logger.debug(f"Voice callback notice: {e}")
+
+        # 2. Local Windows SAPI SpVoice (instant local TTS, non-blocking)
+        def _sapi_worker():
+            try:
+                import win32com.client
+                sapi = win32com.client.Dispatch("SAPI.SpVoice")
+                # 1 = SVSFlagsAsync
+                sapi.Speak(text, 1)
+            except Exception as e:
+                logger.debug(f"Local SAPI SpVoice notice: {e}")
+
+        threading.Thread(target=_sapi_worker, daemon=True, name="zeno-wa-tts").start()
+
+    def _format_announcement(self, sender: str, snippet: str, reply: str, is_draft: bool = False) -> str:
+        """Format spoken announcement for the user in their preferred language."""
+        lang = (self.config.language or "en").lower()
+        if is_draft:
+            if lang == "ta":
+                return f"Sir, {sender} kitta irunthu WhatsApp message: '{snippet}'. Suggest panna reply: '{reply}'. Send pannalama?"
+            elif lang == "tanglish":
+                return f"Sir, {sender} send pannanga: '{snippet}'. Suggested reply: '{reply}'. Send pannalama?"
+            elif lang == "hi":
+                return f"Sir, {sender} se WhatsApp message: '{snippet}'. Suggested reply hai: '{reply}'. Bhej doon?"
+            else:
+                return f"Sir, new message from {sender}: '{snippet}'. Suggested reply is: '{reply}'. Shall I send this message?"
+        else:
+            if lang == "ta":
+                return f"Sir, {sender} kitta irunthu puthu message: '{snippet}'. Naan '{reply}' nu reply paniten."
+            elif lang == "tanglish":
+                return f"Sir, {sender} send pannanga: '{snippet}'. Naan '{reply}' nu reply panniten."
+            elif lang == "hi":
+                return f"Sir, {sender} se naya message: '{snippet}'. Maine reply bheja: '{reply}'."
+            else:
+                return f"Sir, new WhatsApp message from {sender}: '{snippet}'. I replied: '{reply}'."
 
     def _get_manager(self):
         if self.manager is not None:
@@ -113,6 +171,7 @@ class WhatsAppAutoResponder:
         """Reset cached messages and reply history."""
         self._processed_messages.clear()
         self._last_reply_times.clear()
+        self._baseline_done = False
         try:
             if os.path.isfile(self._cache_file):
                 os.remove(self._cache_file)
@@ -229,6 +288,23 @@ class WhatsAppAutoResponder:
         if not conversations:
             return []
 
+        # ── 1. Startup Baselining ─────────────────────────────────────────────
+        # If baseline_on_startup is enabled, record all currently existing messages
+        # on cycle 1 so we NEVER auto-reply to historical/past chats.
+        if self.config.baseline_on_startup and not self._baseline_done:
+            for conv in conversations:
+                s = conv.get("sender", "").strip()
+                sn = conv.get("snippet", "").strip()
+                ts = conv.get("timestamp", "").strip()
+                if s:
+                    self._processed_messages.add(self._msg_hash(s, sn, ts))
+            self._baseline_done = True
+            self._save_cache()
+            msg = f"WhatsApp baseline established ({len(conversations)} existing conversations recorded). Now monitoring for fresh incoming messages."
+            logger.info(f"[AutoResponder] {msg}")
+            self.notify(msg)
+            return []
+
         handled = []
         for conv in conversations:
             sender = conv.get("sender", "").strip()
@@ -276,14 +352,17 @@ class WhatsAppAutoResponder:
             self._last_reply_times[sender.lower()] = time.time()
             self.stats["replies_sent"] += 1
 
+            announcement = self._format_announcement(sender, snippet, reply_text, is_draft=False)
             event_summary = f"[BUSY MODE] Auto-replied to {sender}: '{reply_text}' (Delivery: {report.state.value})"
             self.notify(event_summary)
+            self._speak(announcement)
             return {
                 "sender": sender,
                 "mode": "BUSY",
                 "reply": reply_text,
                 "state": report.state.value,
                 "verified": report.verified,
+                "announcement": announcement,
             }
 
         # Mode 2 & 3: AI-crafted contextual reply
@@ -298,14 +377,17 @@ class WhatsAppAutoResponder:
             self._last_reply_times[sender.lower()] = time.time()
             self.stats["replies_sent"] += 1
 
+            announcement = self._format_announcement(sender, snippet, suggested_reply, is_draft=False)
             event_summary = f"[AUTOPILOT] Sent verified AI reply to {sender}: '{suggested_reply}' (Status: {report.state.value})"
             self.notify(event_summary)
+            self._speak(announcement)
             return {
                 "sender": sender,
                 "mode": "AUTOPILOT",
                 "reply": suggested_reply,
                 "state": report.state.value,
                 "verified": report.verified,
+                "announcement": announcement,
             }
 
         # In SUPERVISED mode (or if security warning was triggered in Autopilot):
@@ -321,8 +403,9 @@ class WhatsAppAutoResponder:
         }
         self.stats["approvals_waiting"] = len(self._pending_approvals)
 
-        prompt = draft.get("spoken_prompt", f"New message from {sender}: '{snippet}'. Suggested reply: '{suggested_reply}'. Shall I send it?")
+        prompt = self._format_announcement(sender, snippet, suggested_reply, is_draft=True)
         self.notify(f"[APPROVAL REQUIRED] {prompt}")
+        self._speak(prompt)
 
         return {
             "sender": sender,
@@ -347,6 +430,7 @@ class WhatsAppAutoResponder:
             )
 
         sender = packet["sender"]
+        snippet = packet.get("snippet", "")
         message_to_send = custom_text or packet["suggested_reply"]
 
         mgr = self._get_manager()
@@ -357,7 +441,9 @@ class WhatsAppAutoResponder:
         self.stats["approvals_waiting"] = len(self._pending_approvals)
         self._save_cache()
 
+        sent_announcement = self._format_announcement(sender, snippet, message_to_send, is_draft=False)
         self.notify(f"Approved message sent to {sender}: '{message_to_send}' (Status: {report.state.value})")
+        self._speak(sent_announcement)
         return report
 
     def reject_pending(self, approval_id: str) -> bool:
@@ -374,10 +460,19 @@ class WhatsAppAutoResponder:
 _auto_responder_instance: Optional[WhatsAppAutoResponder] = None
 
 
-def get_whatsapp_auto_responder(notify_callback: Optional[Callable[[str], None]] = None) -> WhatsAppAutoResponder:
+def get_whatsapp_auto_responder(
+    notify_callback: Optional[Callable[[str], None]] = None,
+    voice_callback: Optional[Callable[[str], None]] = None,
+) -> WhatsAppAutoResponder:
     global _auto_responder_instance
     if _auto_responder_instance is None:
-        _auto_responder_instance = WhatsAppAutoResponder(notify_callback=notify_callback)
-    elif notify_callback is not None:
-        _auto_responder_instance.notify = notify_callback
+        _auto_responder_instance = WhatsAppAutoResponder(
+            notify_callback=notify_callback,
+            voice_callback=voice_callback,
+        )
+    else:
+        if notify_callback is not None:
+            _auto_responder_instance.notify = notify_callback
+        if voice_callback is not None:
+            _auto_responder_instance._voice_callback = voice_callback
     return _auto_responder_instance

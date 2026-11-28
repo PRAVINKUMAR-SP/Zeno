@@ -94,6 +94,11 @@ def main():
         action="store_true",
         help="Reset and clear previously recorded message history on startup",
     )
+    parser.add_argument(
+        "--no-baseline",
+        action="store_true",
+        help="Disable startup chat baselining (allows processing existing unread chats on startup)",
+    )
 
     args = parser.parse_args()
 
@@ -114,6 +119,7 @@ def main():
         cooldown_sec=args.cooldown,
         busy_message=args.message,
         language=args.language,
+        baseline_on_startup=not args.no_baseline,
     )
 
     print_banner(config)
