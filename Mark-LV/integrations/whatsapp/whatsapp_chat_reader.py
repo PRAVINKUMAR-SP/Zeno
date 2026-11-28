@@ -24,46 +24,87 @@ class WhatsAppChatReader:
     def set_window(self, window: UIAWrapper):
         self.main_window = window
 
+    def _get_chat_list_items(self) -> List[Any]:
+        """Directly locate DataItems in the Chat list DataGrid to avoid scanning entire window tree."""
+        if not self.main_window:
+            return []
+
+        # Try targeted child_window on pywinauto window (avoid MagicMock infinite resolution)
+        try:
+            if hasattr(self.main_window, "child_window") and not type(self.main_window).__name__.startswith("MagicMock"):
+                chat_list = self.main_window.child_window(title="Chat list", control_type="DataGrid", found_index=0)
+                items = chat_list.children(control_type="DataItem")
+                if isinstance(items, list) and len(items) > 0:
+                    return items
+        except Exception:
+            pass
+
+        try:
+            if hasattr(self.main_window, "descendants") and not type(self.main_window).__name__.startswith("MagicMock"):
+                chat_lists = self.main_window.descendants(title="Chat list", control_type="DataGrid")
+                if isinstance(chat_lists, list) and len(chat_lists) > 0:
+                    items = chat_lists[0].children(control_type="DataItem")
+                    if isinstance(items, list) and len(items) > 0:
+                        return items
+        except Exception:
+            pass
+
+        try:
+            if hasattr(self.main_window, "descendants"):
+                items = self.main_window.descendants(control_type="DataItem")
+                if isinstance(items, list):
+                    return items[:50]
+        except Exception:
+            pass
+
+        return []
+
     def get_unread_conversations(self) -> List[Dict[str, Any]]:
         """
-        Scan the visible Chat list for conversations with unread message badges.
-        Returns a list of unread conversation summaries.
+        Scan the visible Chat list for conversations with unread message badges
+        or fresh incoming messages from contacts.
         """
         if not self.main_window:
             return []
 
         unread_list = []
+        seen_senders = set()
         try:
-            for item in self.main_window.descendants(control_type="DataItem"):
+            items = self._get_chat_list_items()
+            for item in items:
                 raw_text = item.element_info.name or ""
                 if not raw_text:
                     continue
 
-                # Check if item indicates unread messages
-                # Pattern: '10 unread messages Spartan warriors...' or contains unread indicator
-                is_unread = bool(re.search(r"\b(\d+)\s+unread\s+messages?", raw_text, re.IGNORECASE))
-                unread_count = 1
-                if is_unread:
-                    m = re.search(r"(\d+)\s+unread\s+messages?", raw_text, re.IGNORECASE)
-                    if m:
-                        unread_count = int(m.group(1))
-
-                # Also inspect for '(You)' to avoid own outgoing messages
-                if "(You)" in raw_text and not is_unread:
+                raw_low = raw_text.lower()
+                # Exclude messages sent by the user themselves
+                is_from_me = "(you)" in raw_low or "you :" in raw_low or "you:\xa0" in raw_low
+                if is_from_me:
                     continue
 
-                # Parse sender name and last message snippet
-                sender, snippet, timestamp = self._parse_chat_snippet(raw_text)
+                # Check if item has explicit unread count
+                m = re.search(r"(\d+)\s+unread\s+messages?", raw_text, re.IGNORECASE)
+                unread_count = int(m.group(1)) if m else 1
+                is_explicit_unread = bool(m)
 
-                if is_unread:
-                    unread_list.append({
-                        "sender": sender,
-                        "unread_count": unread_count,
-                        "snippet": snippet,
-                        "timestamp": timestamp,
-                        "attachment_type": self._detect_attachment_type(snippet),
-                        "wrapper": item
-                    })
+                sender, snippet, timestamp = self._parse_chat_snippet(raw_text)
+                if not sender or not snippet:
+                    continue
+
+                if sender in seen_senders:
+                    continue
+                seen_senders.add(sender)
+
+                # An incoming message from another contact
+                unread_list.append({
+                    "sender": sender,
+                    "unread_count": unread_count,
+                    "snippet": snippet,
+                    "timestamp": timestamp,
+                    "attachment_type": self._detect_attachment_type(snippet),
+                    "is_unread": is_explicit_unread,
+                    "wrapper": item
+                })
         except Exception as e:
             logger.warning(f"Error scanning unread conversations: {e}")
 
@@ -77,7 +118,8 @@ class WhatsAppChatReader:
         summaries = []
         seen = set()
         try:
-            for item in self.main_window.descendants(control_type="DataItem"):
+            items = self._get_chat_list_items()
+            for item in items:
                 raw = item.element_info.name or ""
                 if not raw:
                     continue

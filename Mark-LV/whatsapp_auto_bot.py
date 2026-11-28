@@ -51,6 +51,9 @@ def console_notifier(msg: str):
 
 
 def main():
+    from integrations.whatsapp.whatsapp_detector import attach_to_input_desktop
+    attach_to_input_desktop()
+
     parser = argparse.ArgumentParser(description="ZENO WhatsApp Auto-Responder Bot")
     parser.add_argument(
         "--mode",
@@ -85,6 +88,11 @@ def main():
         choices=["en", "ta", "hi", "tanglish"],
         default="en",
         help="Language for spoken prompts and responses (default: en)",
+    )
+    parser.add_argument(
+        "--clear-cache",
+        action="store_true",
+        help="Reset and clear previously recorded message history on startup",
     )
 
     args = parser.parse_args()
@@ -130,6 +138,9 @@ def main():
 
     # 2. Launch Auto-Responder
     bot = WhatsAppAutoResponder(manager=mgr, notify_callback=console_notifier)
+    if args.clear_cache:
+        bot.clear_cache()
+        print("✓ Previous message history cache cleared.\n")
     bot.start(config)
 
     print("[2/2] Auto-Responder active and scanning for unread messages...")

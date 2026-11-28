@@ -46,6 +46,9 @@ class WhatsAppManager:
 
     def ensure_connected(self) -> Tuple[bool, str]:
         """Verify WhatsApp Desktop is open and attach UIA wrappers."""
+        from .whatsapp_detector import attach_to_input_desktop
+        attach_to_input_desktop()
+
         hwnd = self.detector.find_desktop_window()
         if not hwnd:
             # Try launching
@@ -160,6 +163,7 @@ class WhatsAppManager:
             "ok": True,
             "unread_count": len(unreads),
             "unread_chats": unreads,
+            "conversations": unreads,
             "spoken": spoken
         }
 

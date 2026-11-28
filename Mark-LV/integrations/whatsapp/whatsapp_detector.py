@@ -15,6 +15,7 @@ from typing import Optional, Tuple, Dict, Any
 import psutil
 import win32gui
 import win32con
+import win32process
 
 from .whatsapp_state import WhatsAppCapability
 
@@ -36,6 +37,19 @@ user32.SetForegroundWindow.argtypes = [wintypes.HWND]
 
 user32.BringWindowToTop.restype = wintypes.BOOL
 user32.BringWindowToTop.argtypes = [wintypes.HWND]
+
+
+def attach_to_input_desktop() -> bool:
+    """Attach calling thread to the interactive input desktop if needed."""
+    try:
+        hdesk = user32.OpenInputDesktop(0, False, 0x01FF)
+        if hdesk:
+            ret = user32.SetThreadDesktop(hdesk)
+            user32.CloseDesktop(hdesk)
+            return bool(ret)
+    except Exception:
+        pass
+    return False
 
 
 class WhatsAppDetector:
@@ -67,12 +81,24 @@ class WhatsAppDetector:
             try:
                 if not win32gui.IsWindow(hwnd) or not win32gui.IsWindowVisible(hwnd):
                     return True
-                title = win32gui.GetWindowText(hwnd)
                 cname = win32gui.GetClassName(hwnd)
-                # WhatsApp Desktop typically has window title "WhatsApp"
-                if title == "WhatsApp" or ("whatsapp" in title.lower() and "google chrome" not in title.lower() and "edge" not in title.lower()):
-                    matched_hwnd = hwnd
-                    return False
+                # Ignore system / helper classes
+                if cname in ("GDI+ Hook Window Class", "Default IME", "MSCTFIME UI"):
+                    return True
+
+                # Check process name to guarantee it belongs to WhatsApp
+                try:
+                    _, pid = win32process.GetWindowThreadProcessId(hwnd)
+                    pname = psutil.Process(pid).name().lower()
+                except Exception:
+                    pname = ""
+
+                if pname in ("whatsapp.root.exe", "whatsapp.exe"):
+                    title = win32gui.GetWindowText(hwnd)
+                    # Verify this is the main interactive window
+                    if cname == "WinUIDesktopWin32WindowClass" or title == "WhatsApp" or title.endswith("WhatsApp"):
+                        matched_hwnd = hwnd
+                        return False
             except Exception:
                 pass
             return True
@@ -174,6 +200,7 @@ class WhatsAppDetector:
     def bring_to_front(self, hwnd: int) -> bool:
         """Reliably bring the WhatsApp window to the foreground."""
         try:
+            attach_to_input_desktop()
             if win32gui.IsIconic(hwnd):
                 win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
             else:

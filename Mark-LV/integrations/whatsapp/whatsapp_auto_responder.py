@@ -105,9 +105,19 @@ class WhatsAppAutoResponder:
             logger.debug(f"Could not save auto-reply cache: {e}")
 
     @staticmethod
-    def _msg_hash(sender: str, snippet: str) -> str:
-        clean = f"{sender.strip().lower()}::{snippet.strip().lower()}"
+    def _msg_hash(sender: str, snippet: str, timestamp: str = "") -> str:
+        clean = f"{sender.strip().lower()}::{timestamp.strip().lower()}::{snippet.strip().lower()}"
         return clean
+
+    def clear_cache(self):
+        """Reset cached messages and reply history."""
+        self._processed_messages.clear()
+        self._last_reply_times.clear()
+        try:
+            if os.path.isfile(self._cache_file):
+                os.remove(self._cache_file)
+        except Exception:
+            pass
 
     def _is_contact_allowed(self, contact: str) -> bool:
         if "*" in self.config.allowed_contacts:
@@ -180,6 +190,12 @@ class WhatsAppAutoResponder:
 
     def _worker_loop(self):
         """Continuous background polling loop."""
+        try:
+            from .whatsapp_detector import attach_to_input_desktop
+            attach_to_input_desktop()
+        except Exception:
+            pass
+
         while not self._stop_event.is_set():
             try:
                 self.poll_once()
@@ -209,7 +225,7 @@ class WhatsAppAutoResponder:
         if not read_res.get("ok"):
             return []
 
-        conversations = read_res.get("conversations", [])
+        conversations = read_res.get("conversations") or read_res.get("unread_chats") or []
         if not conversations:
             return []
 
@@ -217,6 +233,7 @@ class WhatsAppAutoResponder:
         for conv in conversations:
             sender = conv.get("sender", "").strip()
             snippet = conv.get("snippet", "").strip()
+            timestamp = conv.get("timestamp", "").strip()
 
             if not sender or not snippet:
                 continue
@@ -224,7 +241,7 @@ class WhatsAppAutoResponder:
             self.stats["messages_scanned"] += 1
 
             # Check if this exact message has already been processed
-            mhash = self._msg_hash(sender, snippet)
+            mhash = self._msg_hash(sender, snippet, timestamp)
             if mhash in self._processed_messages:
                 continue
 
