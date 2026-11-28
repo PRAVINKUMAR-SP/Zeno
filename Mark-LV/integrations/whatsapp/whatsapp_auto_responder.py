@@ -335,15 +335,29 @@ class WhatsAppAutoResponder:
         # If baseline_on_startup is enabled, record all currently existing messages
         # on cycle 1 so we NEVER auto-reply to historical/past chats.
         if self.config.baseline_on_startup and not self._baseline_done:
+            baseline_count = 0
             for conv in conversations:
                 s = conv.get("sender", "").strip()
                 sn = conv.get("snippet", "").strip()
                 ts = conv.get("timestamp", "").strip()
                 if s:
                     self._processed_messages.add(self._msg_hash(s, sn, ts))
+                    baseline_count += 1
+            # Also record recent conversations to be safe against non-unread items
+            try:
+                recents = mgr.reader.get_recent_messages_summary(max_chats=25)
+                for rc in recents:
+                    s = rc.get("sender", "").strip()
+                    sn = rc.get("snippet", "").strip()
+                    ts = rc.get("timestamp", "").strip()
+                    if s:
+                        self._processed_messages.add(self._msg_hash(s, sn, ts))
+                        baseline_count += 1
+            except Exception:
+                pass
             self._baseline_done = True
             self._save_cache()
-            msg = f"WhatsApp baseline established ({len(conversations)} existing conversations recorded). Now monitoring for fresh incoming messages."
+            msg = f"WhatsApp baseline established ({baseline_count} existing messages recorded). Now monitoring for fresh incoming messages."
             logger.info(f"[AutoResponder] {msg}")
             self.notify(msg)
             return []
@@ -365,7 +379,8 @@ class WhatsAppAutoResponder:
                 continue
 
             # Check if group chats should be skipped
-            if conv.get("is_group") and not getattr(self.config, "allow_groups", False):
+            is_group = bool(conv.get("is_group")) or "~" in snippet or "group" in sender.lower() or "community" in sender.lower()
+            if is_group and not getattr(self.config, "allow_groups", False):
                 logger.debug(f"Skipping group chat message from '{sender}'.")
                 continue
 

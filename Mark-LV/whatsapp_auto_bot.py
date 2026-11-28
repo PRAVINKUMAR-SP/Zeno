@@ -96,8 +96,16 @@ def main():
     )
     parser.add_argument(
         "--baseline",
+        dest="baseline",
         action="store_true",
-        help="Enable startup chat baselining (ignores existing chats and only replies to newly arrived messages)",
+        default=True,
+        help="Enable startup chat baselining (default: True - ignores existing chats and only replies to newly arrived messages)",
+    )
+    parser.add_argument(
+        "--no-baseline",
+        dest="baseline",
+        action="store_false",
+        help="Disable startup baselining (will process existing unread messages)",
     )
 
     args = parser.parse_args()

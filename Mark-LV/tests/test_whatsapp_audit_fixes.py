@@ -190,6 +190,66 @@ class TestWhatsAppAuditFixes(unittest.TestCase):
         self.assertTrue(self.perms.is_contact_monitored("Kutty"))
         self.assertFalse(self.perms.is_contact_monitored("UnknownPerson"))
 
+    # ── 8. Startup Baselining & Group Protection ─────────────────────────────
+    def test_10_startup_baselining_ignores_historical_chats(self):
+        """Verifies that existing chats are baselined on cycle 1 and only fresh arrivals trigger replies."""
+        bot = WhatsAppAutoResponder(manager=self.mgr)
+        bot.clear_cache()
+        bot.config.baseline_on_startup = True
+        bot.config.mode = AutoReplyMode.SUPERVISED
+
+        # Cycle 1: existing unread message from Kutty
+        with patch.object(self.mgr, "read_unread_messages") as mock_read:
+            mock_read.return_value = {
+                "ok": True,
+                "conversations": [{"sender": "Kutty", "snippet": "Old message from 2 hours ago", "timestamp": "7:00 pm"}]
+            }
+            handled_c1 = bot.poll_once()
+            # Cycle 1 MUST record baseline and queue 0 replies!
+            self.assertEqual(len(handled_c1), 0)
+            self.assertEqual(bot.stats["approvals_waiting"], 0)
+
+            # Cycle 2: same old message still sitting there
+            handled_c2 = bot.poll_once()
+            self.assertEqual(len(handled_c2), 0)
+
+            # Cycle 3: fresh new message arrives from Kutty!
+            mock_read.return_value = {
+                "ok": True,
+                "conversations": [{"sender": "Kutty", "snippet": "Hey I just arrived", "timestamp": "9:15 pm"}]
+            }
+            with patch.object(self.mgr, "prepare_reply") as mock_prep:
+                mock_prep.return_value = {
+                    "approval_id": "fresh_123",
+                    "suggested_reply": "Great, see you outside.",
+                    "warning": None,
+                }
+                handled_c3 = bot.poll_once()
+                self.assertEqual(len(handled_c3), 1)
+                self.assertEqual(handled_c3[0]["sender"], "Kutty")
+                self.assertEqual(bot.stats["approvals_waiting"], 1)
+
+    def test_11_group_chat_protection_skips_groups(self):
+        """Verifies that group messages (indicated by ~ or group markers) are ignored by default."""
+        bot = WhatsAppAutoResponder(manager=self.mgr)
+        bot.clear_cache()
+        bot.config.baseline_on_startup = False
+        bot.config.allow_groups = False
+        bot.config.mode = AutoReplyMode.AUTOPILOT
+
+        with patch.object(self.mgr, "read_unread_messages") as mock_read:
+            mock_read.return_value = {
+                "ok": True,
+                "conversations": [
+                    {"sender": "Spartan warriors 💥", "snippet": "~ajay : 1000", "timestamp": "Thursday", "is_group": True},
+                    {"sender": "College Group", "snippet": "~faculty : Exam tomorrow", "timestamp": "12:00 pm"}
+                ]
+            }
+            with patch.object(self.mgr, "send_verified_message") as mock_send:
+                handled = bot.poll_once()
+                self.assertEqual(len(handled), 0)
+                mock_send.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

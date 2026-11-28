@@ -96,8 +96,8 @@ class WhatsAppChatReader:
 
                 # Check if item has explicit unread count or unread flag
                 m = re.search(r"(\d+)\s+unread\s+messages?", raw_text, re.IGNORECASE)
-                unread_count = int(m.group(1)) if m else (1 if "unread" in raw_low else 0)
-                is_explicit_unread = bool(m) or "unread" in raw_low
+                unread_count = int(m.group(1)) if m else 0
+                is_explicit_unread = bool(m) or bool(re.search(r"\b\d+\s+unread\b|\bunread\s+message", raw_text, re.IGNORECASE))
 
                 sender, snippet, timestamp = self._parse_chat_snippet(raw_text)
                 if not sender or not snippet:
@@ -117,7 +117,7 @@ class WhatsAppChatReader:
                     continue
                 seen_senders.add(sender)
 
-                is_group = bool(re.search(r"~\w+\s*:", snippet)) or "group" in raw_low
+                is_group = bool(re.search(r"~\w+\s*:", snippet)) or "~" in snippet or "group" in raw_low or "community" in raw_low
 
                 # An incoming unread message from another contact
                 unread_list.append({

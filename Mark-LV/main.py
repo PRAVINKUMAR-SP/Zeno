@@ -3184,7 +3184,7 @@ def main():
             allowed_contacts=["*"],
             poll_interval_sec=4.0,
             cooldown_sec=120.0,
-            baseline_on_startup=False,
+            baseline_on_startup=True,
         )
         wa_bot.start(wa_config)
         print("[ZENO] 💬 WhatsApp AI Quick-Response Automation ACTIVE (Autopilot Mode, Background)")

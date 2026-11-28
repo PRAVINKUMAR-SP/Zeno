@@ -166,9 +166,30 @@ class WhatsAppContactManager:
 
     def open_conversation(self, item_wrapper: UIAWrapper, expected_name: str) -> Tuple[bool, str]:
         """Click the contact in the list and verify the chat header matches."""
+        # Fast path: check if conversation is already open & active
+        verified, active_name = self.verify_active_chat_header(expected_name)
+        if verified:
+            return True, f"Opened conversation with {active_name}."
+
+        detector = None
+        hwnd = None
+        prev_hwnd = None
+        was_iconic = False
         try:
+            import ctypes, win32gui, win32con
+            from .whatsapp_detector import WhatsAppDetector
+            detector = WhatsAppDetector()
+            hwnd = detector.find_desktop_window()
+            user32 = ctypes.windll.user32
+            prev_hwnd = user32.GetForegroundWindow()
+            was_iconic = bool(win32gui.IsIconic(hwnd)) if hwnd else False
+
+            if hwnd and prev_hwnd != hwnd:
+                detector.bring_to_front(hwnd)
+                time.sleep(0.12)
+
             item_wrapper.click_input()
-            time.sleep(0.6)
+            time.sleep(0.4)
             verified, active_name = self.verify_active_chat_header(expected_name)
             if verified:
                 return True, f"Opened conversation with {active_name}."
@@ -177,6 +198,23 @@ class WhatsAppContactManager:
             return False, f"Could not verify conversation header for '{expected_name}'. Header displayed: '{active_name}'."
         except Exception as e:
             return False, f"Failed clicking contact item: {e}"
+        finally:
+            if detector and hwnd:
+                try:
+                    import ctypes, win32gui, win32con
+                    user32 = ctypes.windll.user32
+                    if was_iconic:
+                        win32gui.ShowWindow(hwnd, win32con.SW_MINIMIZE)
+                    else:
+                        SWP_NOSIZE = 0x0001
+                        SWP_NOMOVE = 0x0002
+                        SWP_NOACTIVATE = 0x0010
+                        HWND_BOTTOM = 1
+                        user32.SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+                    if prev_hwnd and prev_hwnd != hwnd and win32gui.IsWindow(prev_hwnd):
+                        detector.bring_to_front(prev_hwnd)
+                except Exception:
+                    pass
 
     def verify_active_chat_header(self, expected_name: str) -> Tuple[bool, str]:
         """
