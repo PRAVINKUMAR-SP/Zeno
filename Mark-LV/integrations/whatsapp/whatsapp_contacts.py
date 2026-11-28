@@ -56,16 +56,24 @@ class WhatsAppContactManager:
         """
         WhatsApp DataItem names typically look like:
         'Kutty 3:33 pm Hi, I am Zeno...' or
-        '10 unread messages Spartan warriors 💥 Thursday ~ajay : 1000'
+        '10 unread messages Spartan warriors 💥 Thursday ~ajay : 1000' or
+        'S. PRAVINKUMAR. PTK 27/10/2026 Tomorrow you are attending...'
         Extract just the clean contact or group name.
         """
         text = raw_name
         # Strip unread messages prefix if present
         text = re.sub(r"^\d+\s+unread\s+messages?\s+", "", text, flags=re.IGNORECASE)
-        # Often the contact name is followed by a time e.g. " 3:33 pm " or " Yesterday " or " Thursday "
-        match = re.split(r"\s+(?:\d{1,2}:\d{2}\s*(?:am|pm)?|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", text, flags=re.IGNORECASE)
+        # Often the contact name is followed by a time/date e.g. " 3:33 pm " or " 27/10/2026 " or " Yesterday "
+        match = re.split(
+            r"\s+(?:\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|yesterday|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
+            text,
+            flags=re.IGNORECASE
+        )
         if match and match[0].strip():
-            return match[0].strip()
+            candidate = match[0].strip()
+            if len(candidate) <= 50 and "\n" not in candidate:
+                return candidate
+            return candidate.split("\n")[0][:40].strip()
         # Fallback to the first chunk
         return text.split("\n")[0][:40].strip()
 
@@ -171,22 +179,37 @@ class WhatsAppContactManager:
     def verify_active_chat_header(self, expected_name: str) -> Tuple[bool, str]:
         """
         Verify that the top header of the active conversation matches the target contact.
-        Prevents sending messages into the wrong chat!
+        Prevents sending messages into the wrong chat and avoids matching long message bubbles!
         """
         if not self.main_window:
             return False, "Unknown"
 
         try:
-            # The top bar contains the contact's name as a text or button
             expected_lower = expected_name.lower().strip()
+            # 1. Search Text elements strictly in header (short text, no newlines)
             for text_elem in self.main_window.descendants(control_type="Text"):
-                name = (text_elem.element_info.name or "").strip()
-                if expected_lower in name.lower():
-                    return True, name
+                try:
+                    name = (text_elem.element_info.name or "").strip()
+                    # Filter out message bubbles, document bodies, long previews
+                    if not name or len(name) > 50 or "\n" in name:
+                        continue
+                    if expected_lower in name.lower() or name.lower() in expected_lower:
+                        return True, name
+                except Exception:
+                    continue
+
+            # 2. Search Button elements strictly in header
             for btn in self.main_window.descendants(control_type="Button"):
-                name = (btn.element_info.name or "").strip()
-                if expected_lower in name.lower() and name.lower() not in ("chats", "calls", "search"):
-                    return True, name
+                try:
+                    name = (btn.element_info.name or "").strip()
+                    if not name or len(name) > 50 or "\n" in name:
+                        continue
+                    if name.lower() in ("chats", "calls", "search", "back", "video call", "voice call", "attach"):
+                        continue
+                    if expected_lower in name.lower() or name.lower() in expected_lower:
+                        return True, name
+                except Exception:
+                    continue
         except Exception as e:
             logger.debug(f"Header verification error: {e}")
 

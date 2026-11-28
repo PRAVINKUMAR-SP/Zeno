@@ -76,11 +76,13 @@ def handle_whatsapp_action(parameters: dict = None, response=None, player=None, 
 
         # Approval gate
         if not user_approved:
-            return outcome.unverified("whatsapp_assistant",
-                                      contact=contact,
-                                      message=message,
-                                      status="AWAITING_APPROVAL",
-                                      spoken=f"Your message to {contact} is: '{message}'. Shall I send it?")
+            return outcome.ask("whatsapp_assistant",
+                               f"Your message to {contact} is: '{message}'. Shall I send it?",
+                               action="send_message",
+                               contact=contact,
+                               message=message,
+                               status="AWAITING_APPROVAL",
+                               spoken=f"Your message to {contact} is: '{message}'. Shall I send it?")
 
         report = mgr.send_verified_message(contact, message)
         spoken_response = report.to_user_string()
@@ -92,12 +94,13 @@ def handle_whatsapp_action(parameters: dict = None, response=None, player=None, 
                                 detail=report.detail,
                                 spoken=spoken_response)
         elif report.state == MessageState.FAILED:
-            return outcome.failed("whatsapp_assistant", report.detail,
+            return outcome.failed("whatsapp_assistant", report.detail or "Failed to send message.",
                                   action="send_message",
                                   contact=contact,
                                   spoken=spoken_response)
         else:  # UNKNOWN
             return outcome.unverified("whatsapp_assistant",
+                                      report.detail or "Could not verify message delivery status in WhatsApp.",
                                       action="send_message",
                                       contact=contact,
                                       detail=report.detail,
@@ -109,11 +112,12 @@ def handle_whatsapp_action(parameters: dict = None, response=None, player=None, 
             return outcome.failed("whatsapp_assistant", "Contact name required for call.", action="call")
 
         if not user_approved:
-            return outcome.unverified("whatsapp_assistant",
-                                      action="call",
-                                      contact=contact,
-                                      status="AWAITING_APPROVAL",
-                                      spoken=f"Would you like me to call {contact} on WhatsApp?")
+            return outcome.ask("whatsapp_assistant",
+                               f"Would you like me to call {contact} on WhatsApp?",
+                               action="call",
+                               contact=contact,
+                               status="AWAITING_APPROVAL",
+                               spoken=f"Would you like me to call {contact} on WhatsApp?")
 
         ok, msg = mgr.initiate_call(contact, call_type)
         if ok:

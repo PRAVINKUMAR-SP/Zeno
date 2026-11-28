@@ -264,6 +264,55 @@ class TestWhatsAppAutomation(unittest.TestCase):
         self.assertEqual(open_app.TOOL["name"], "open_app")
         self.assertEqual(send_message.TOOL["name"], "send_message")
 
+    # TEST 19: Date format contact parsing does not swallow preview message snippet
+    def test_19_date_format_contact_parsing(self):
+        cm = WhatsAppContactManager()
+        raw_text = (
+            "S. PRAVINKUMAR. PTK 27/10/2026 Tomorrow you are attending a Java Developer interview through a referral. "
+            "Don't worry! I'll help you prepare for the questions HR and the technical interviewer may ask."
+        )
+        parsed_name = cm._parse_contact_name_from_item(raw_text)
+        self.assertEqual(parsed_name, "S. PRAVINKUMAR. PTK")
+        self.assertNotIn("interview", parsed_name.lower())
+
+        reader = WhatsAppChatReader()
+        sender, snippet, timestamp = reader._parse_chat_snippet(raw_text)
+        self.assertEqual(sender, "S. PRAVINKUMAR. PTK")
+        self.assertEqual(timestamp, "27/10/2026")
+        self.assertIn("interview", snippet)
+
+    # TEST 20: WhatsApp Assistant action outcome signatures
+    def test_20_whatsapp_assistant_outcome_signatures(self):
+        from actions.whatsapp_assistant import handle_whatsapp_action
+
+        # Unapproved send_message -> returns status=ask
+        res_ask = handle_whatsapp_action(parameters={
+            "action": "send_message",
+            "contact": "Praveen Kumar",
+            "message": "Hello",
+            "user_approved": False,
+        })
+        self.assertIn("status=ask", res_ask)
+        self.assertIn("AWAITING_APPROVAL", res_ask)
+
+        # Approved send_message with UNKNOWN status -> returns status=unverified (no crash!)
+        with patch("integrations.whatsapp.whatsapp_manager.WhatsAppManager.send_verified_message") as mock_send:
+            mock_send.return_value = DeliveryReport(
+                state=MessageState.UNKNOWN,
+                verified=False,
+                detail="Could not observe checkmark.",
+                contact="Praveen Kumar",
+                text="Hello",
+            )
+            res_unverified = handle_whatsapp_action(parameters={
+                "action": "send_message",
+                "contact": "Praveen Kumar",
+                "message": "Hello",
+                "user_approved": True,
+            })
+            self.assertIn("status=unverified", res_unverified)
+            self.assertIn("Praveen Kumar", res_unverified)
+
 
 if __name__ == "__main__":
     unittest.main()

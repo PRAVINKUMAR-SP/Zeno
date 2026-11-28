@@ -149,9 +149,16 @@ class WhatsAppChatReader:
     def _parse_chat_snippet(self, raw_text: str) -> (str, str, str):
         """Extract clean sender, snippet, and timestamp from raw DataItem text."""
         clean = re.sub(r"^\d+\s+unread\s+messages?\s+", "", raw_text, flags=re.IGNORECASE)
-        # Split on common timestamp patterns
-        match = re.split(r"\s+(\d{1,2}:\d{2}\s*(?:am|pm)?|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", clean, maxsplit=1, flags=re.IGNORECASE)
+        # Split on common timestamp / date patterns
+        match = re.split(
+            r"\s+(\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|yesterday|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
+            clean,
+            maxsplit=1,
+            flags=re.IGNORECASE
+        )
         sender = match[0].strip() if match else clean[:30]
+        if len(sender) > 50 or "\n" in sender:
+            sender = sender.split("\n")[0][:40].strip()
         timestamp = ""
         snippet = ""
         if len(match) > 1:

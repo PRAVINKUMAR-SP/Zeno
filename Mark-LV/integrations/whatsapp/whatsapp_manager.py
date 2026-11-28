@@ -100,11 +100,12 @@ class WhatsAppManager:
         # Fast path: Check if conversation is ALREADY active with this contact
         is_active, active_name = self.contact_mgr.verify_active_chat_header(contact_name)
         if is_active:
+            clean_name = active_name if (len(active_name) <= 50 and "\n" not in active_name) else contact_name
             return {
                 "ok": True,
                 "status": "EXACT_MATCH",
-                "contact": active_name,
-                "message": f"Conversation with {active_name} is already open."
+                "contact": clean_name,
+                "message": f"Conversation with {clean_name} is already open."
             }
 
         match_status, candidates, wrapper = self.contact_mgr.search_contact(contact_name)
@@ -154,6 +155,8 @@ class WhatsAppManager:
             return report
 
         actual_contact = open_res.get("contact", contact_name)
+        if len(actual_contact) > 50 or "\n" in actual_contact:
+            actual_contact = contact_name
         report = self.sender.send_message(actual_contact, message_text)
         self.permissions.log_audit("SEND_MESSAGE", actual_contact, "APPROVED", report.detail, report.state.value)
         return report
@@ -189,6 +192,8 @@ class WhatsAppManager:
             return False, open_res.get("message", "Could not open contact for calling.")
 
         actual_contact = open_res.get("contact", contact_name)
+        if len(actual_contact) > 50 or "\n" in actual_contact:
+            actual_contact = contact_name
         ok, msg = self.call_mgr.initiate_call(actual_contact, call_type)
         self.permissions.log_audit("CALL_INITIATED", actual_contact, "APPROVED", msg)
         return ok, msg
