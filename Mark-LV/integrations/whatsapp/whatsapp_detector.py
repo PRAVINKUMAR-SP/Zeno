@@ -205,13 +205,21 @@ class WhatsAppDetector:
             else:
                 win32gui.ShowWindow(hwnd, win32con.SW_SHOW)
 
-            # Bring to front safely
+            # Thread attachment ensures SetForegroundWindow is granted by Windows OS
+            fg_hwnd = user32.GetForegroundWindow()
+            fg_thread = win32process.GetWindowThreadProcessId(fg_hwnd)[0] if fg_hwnd else 0
+            target_thread = win32process.GetWindowThreadProcessId(hwnd)[0] if hwnd else 0
+            if fg_thread and target_thread and fg_thread != target_thread:
+                user32.AttachThreadInput(fg_thread, target_thread, True)
             try:
                 win32gui.SetForegroundWindow(hwnd)
             except Exception:
                 user32.SetForegroundWindow(wintypes.HWND(hwnd))
             user32.BringWindowToTop(wintypes.HWND(hwnd))
-            time.sleep(0.3)
+            if fg_thread and target_thread and fg_thread != target_thread:
+                user32.AttachThreadInput(fg_thread, target_thread, False)
+
+            time.sleep(0.2)
             return True
         except Exception as e:
             logger.warning(f"Could not bring window {hwnd} to front: {e}")

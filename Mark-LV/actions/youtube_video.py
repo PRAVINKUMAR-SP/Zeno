@@ -64,6 +64,13 @@ def _get_api_key() -> str:
 
 def _open_url(url: str) -> None:
     try:
+        from actions.browser_control import navigate_active_tab
+        if navigate_active_tab(url):
+            return
+    except Exception as e:
+        print(f"[YouTube] navigate_active_tab notice: {e}")
+
+    try:
         if is_mac():
             subprocess.Popen(["open", url])
         elif is_linux():

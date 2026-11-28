@@ -13,6 +13,11 @@ import webbrowser
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
+try:
+    import pyperclip
+except ImportError:
+    pyperclip = None
+
 from core import appidentity, outcome
 
 # Importing playwright cost 198 ms at every launch, paid by action discovery
@@ -593,6 +598,170 @@ def _open_native(url: str, browser_name: Optional[str]) -> str:
         return outcome.failed(
             "browser_control",
             "no browser on this system could be opened", url=url)
+
+
+def find_open_browser_window(preferred_browser: Optional[str] = None) -> Optional[int]:
+    """Find the HWND of an existing open browser window (Chrome, Edge, Brave, Firefox, etc.)."""
+    if _OS != "Windows":
+        return None
+    try:
+        import ctypes
+        import psutil
+        user32 = ctypes.windll.user32
+
+        browser_exes = {
+            "chrome": "chrome.exe",
+            "edge": "msedge.exe",
+            "brave": "brave.exe",
+            "firefox": "firefox.exe",
+            "opera": "opera.exe",
+            "operagx": "opera.exe",
+            "vivaldi": "vivaldi.exe",
+        }
+        target_exe = browser_exes.get((preferred_browser or "").lower().strip())
+
+        matches = []
+
+        def _enum_cb(hwnd, lparam):
+            if user32.IsWindow(hwnd) and user32.IsWindowVisible(hwnd) and not user32.IsIconic(hwnd):
+                pid = ctypes.c_ulong()
+                user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                try:
+                    pname = psutil.Process(pid.value).name().lower()
+                    if pname in ("chrome.exe", "msedge.exe", "brave.exe", "firefox.exe", "opera.exe", "vivaldi.exe"):
+                        length = user32.GetWindowTextLengthW(hwnd)
+                        if length > 0:
+                            buf = ctypes.create_unicode_buffer(length + 1)
+                            user32.GetWindowTextW(hwnd, buf, length + 1)
+                            title = buf.value
+                            if title and not title.startswith("Default IME") and not title.startswith("MSCTFIME"):
+                                matches.append((hwnd, pname, title))
+                except Exception:
+                    pass
+            return True
+
+        WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_int, ctypes.c_int)
+        user32.EnumWindows(WNDENUMPROC(_enum_cb), 0)
+
+        if not matches:
+            # Also check iconic (minimized) browser windows
+            def _enum_iconic(hwnd, lparam):
+                if user32.IsWindow(hwnd) and user32.IsWindowVisible(hwnd):
+                    pid = ctypes.c_ulong()
+                    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                    try:
+                        pname = psutil.Process(pid.value).name().lower()
+                        if pname in ("chrome.exe", "msedge.exe", "brave.exe", "firefox.exe", "opera.exe", "vivaldi.exe"):
+                            length = user32.GetWindowTextLengthW(hwnd)
+                            if length > 0:
+                                buf = ctypes.create_unicode_buffer(length + 1)
+                                user32.GetWindowTextW(hwnd, buf, length + 1)
+                                title = buf.value
+                                if title and not title.startswith("Default IME") and not title.startswith("MSCTFIME"):
+                                    matches.append((hwnd, pname, title))
+                    except Exception:
+                        pass
+                return True
+            user32.EnumWindows(WNDENUMPROC(_enum_iconic), 0)
+
+        if not matches:
+            return None
+
+        if target_exe:
+            for h, p, t in matches:
+                if p == target_exe:
+                    return h
+        return matches[0][0]
+    except Exception as e:
+        print(f"[Browser] find_open_browser_window error: {e}")
+        return None
+
+
+def navigate_active_tab(url: str, browser: Optional[str] = None) -> bool:
+    """
+    Navigate the existing active tab in the currently open browser without opening a new tab.
+    If no browser is open, launches the browser with the URL in a single tab.
+    """
+    if not url:
+        return False
+
+    url = _normalize_url(url)
+
+    # 1. Playwright active session if available
+    if _registry.has(browser):
+        sess = _registry.get(browser)
+        try:
+            sess.run(sess.go_to(url))
+            return True
+        except Exception as e:
+            print(f"[Browser] Session go_to notice: {e}")
+
+    # 2. Windows Native single-tab address bar navigation
+    if _OS == "Windows":
+        hwnd = find_open_browser_window(browser)
+        if hwnd:
+            try:
+                import ctypes, time, pyperclip, win32gui, win32con, win32process
+                user32 = ctypes.windll.user32
+
+                # Restore if minimized
+                if win32gui.IsIconic(hwnd):
+                    win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+                else:
+                    win32gui.ShowWindow(hwnd, win32con.SW_SHOW)
+
+                # Thread input attachment for guaranteed foreground switch
+                fg_hwnd = user32.GetForegroundWindow()
+                fg_thread = win32process.GetWindowThreadProcessId(fg_hwnd)[0] if fg_hwnd else 0
+                target_thread = win32process.GetWindowThreadProcessId(hwnd)[0]
+                if fg_thread and fg_thread != target_thread:
+                    user32.AttachThreadInput(fg_thread, target_thread, True)
+                win32gui.SetForegroundWindow(hwnd)
+                user32.BringWindowToTop(hwnd)
+                if fg_thread and fg_thread != target_thread:
+                    user32.AttachThreadInput(fg_thread, target_thread, False)
+
+                time.sleep(0.12)
+
+                # Copy URL to clipboard
+                pyperclip.copy(url)
+                time.sleep(0.04)
+
+                # Send Ctrl+L to focus address bar in all Windows browsers
+                VK_CONTROL = 0x11
+                VK_L = 0x4C
+                VK_V = 0x56
+                VK_RETURN = 0x0D
+
+                user32.keybd_event(VK_CONTROL, 0, 0, 0)
+                user32.keybd_event(VK_L, 0, 0, 0)
+                time.sleep(0.04)
+                user32.keybd_event(VK_L, 0, 2, 0)
+                user32.keybd_event(VK_CONTROL, 0, 2, 0)
+                time.sleep(0.06)
+
+                # Paste URL via Ctrl+V
+                user32.keybd_event(VK_CONTROL, 0, 0, 0)
+                user32.keybd_event(VK_V, 0, 0, 0)
+                time.sleep(0.04)
+                user32.keybd_event(VK_V, 0, 2, 0)
+                user32.keybd_event(VK_CONTROL, 0, 2, 0)
+                time.sleep(0.06)
+
+                # Submit with Enter
+                user32.keybd_event(VK_RETURN, 0, 0, 0)
+                time.sleep(0.04)
+                user32.keybd_event(VK_RETURN, 0, 2, 0)
+                time.sleep(0.1)
+
+                print(f"[Browser] \u2705 Navigated existing active tab to: {url}")
+                return True
+            except Exception as e:
+                print(f"[Browser] \u26a0\ufe0f navigate_active_tab failed ({e}), falling back to open")
+
+    # 3. No open browser or non-Windows -> open initial tab
+    _open_native(url, browser)
+    return True
 
 
 class _BrowserSession:
@@ -1239,7 +1408,12 @@ def browser_control(
         else:
             nav_url = params.get("url", "").strip()
 
-        result = _open_native(nav_url, browser)
+        if action == "new_tab":
+            result = _open_native(nav_url, browser)
+        else:
+            navigate_active_tab(nav_url, browser)
+            bname = browser or _detect_default_browser() or "browser"
+            result = _native_outcome(bname, nav_url)
         # Remembered unless it outright FAILED. `unverified` is now the normal
         # answer for a native open - the browser does not report back - and
         # treating that as a problem would stop the automation session ever

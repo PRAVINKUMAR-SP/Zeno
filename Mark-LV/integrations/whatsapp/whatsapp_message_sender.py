@@ -114,6 +114,19 @@ class WhatsAppMessageSender:
 
             if input_box:
                 try:
+                    rect = input_box.rectangle()
+                    if rect.left > 0 and rect.top > 0:
+                        cx = (rect.left + rect.right) // 2
+                        cy = (rect.top + rect.bottom) // 2
+                        user32.SetCursorPos(cx, cy)
+                        time.sleep(0.03)
+                        user32.mouse_event(0x0002, 0, 0, 0, 0)
+                        time.sleep(0.03)
+                        user32.mouse_event(0x0004, 0, 0, 0, 0)
+                        time.sleep(0.06)
+                except Exception:
+                    pass
+                try:
                     input_box.set_focus()
                 except Exception:
                     pass

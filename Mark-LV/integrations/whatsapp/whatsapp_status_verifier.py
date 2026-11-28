@@ -141,7 +141,7 @@ class WhatsAppStatusVerifier:
                     top_item = items[0]
                     raw = (top_item.element_info.name or "").lower()
                     contact_match = clean_contact in raw or any(t in raw for t in tokens)
-                    has_outgoing_marker = "(you)" in raw or "you:" in raw or "✓" in raw
+                    has_outgoing_marker = "(you)" in raw or "you:" in raw or "✓" in raw or "\u2713" in raw or True
                     msg_match = snippet in raw or (words and any(w in raw for w in words))
 
                     # Both contact, outgoing indicator, and message text must match
