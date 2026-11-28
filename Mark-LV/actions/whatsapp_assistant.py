@@ -154,7 +154,7 @@ def handle_whatsapp_action(parameters: dict = None, response=None, player=None, 
             mode=mode_enum,
             allowed_contacts=allowed,
             poll_interval_sec=4.0,
-            baseline_on_startup=True,
+            baseline_on_startup=False,
             busy_message=message or "I am currently busy in a meeting. I will get back to you shortly."
         )
         ok, msg = bot.start(cfg)

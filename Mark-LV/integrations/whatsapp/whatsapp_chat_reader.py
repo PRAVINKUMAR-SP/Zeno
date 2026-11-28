@@ -83,7 +83,7 @@ class WhatsAppChatReader:
         seen_senders = set()
         try:
             items = self._get_chat_list_items()
-            for item in items:
+            for idx, item in enumerate(items):
                 raw_text = item.element_info.name or ""
                 if not raw_text:
                     continue
@@ -99,12 +99,18 @@ class WhatsAppChatReader:
                 unread_count = int(m.group(1)) if m else (1 if "unread" in raw_low else 0)
                 is_explicit_unread = bool(m) or "unread" in raw_low
 
-                # Strictly require unread badge — NEVER auto-reply to historical or already read chats!
-                if not is_explicit_unread:
-                    continue
-
                 sender, snippet, timestamp = self._parse_chat_snippet(raw_text)
                 if not sender or not snippet:
+                    continue
+
+                # The top item in the chat list (idx == 0) is the active conversation;
+                # in WhatsApp Desktop, newly received messages in the active open chat
+                # have no unread badge but move to index 0.
+                has_am_pm = bool(re.search(r"\b(?:am|pm)\b", timestamp, re.IGNORECASE))
+                is_top_active = (idx == 0 and has_am_pm and not is_from_me)
+
+                # Skip non-unread chats that are not the active top item
+                if not is_explicit_unread and not is_top_active:
                     continue
 
                 if sender in seen_senders:
