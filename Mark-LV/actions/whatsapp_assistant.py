@@ -15,10 +15,11 @@ from core import outcome
 logger = logging.getLogger("action_whatsapp_assistant")
 
 
-def handle_whatsapp_action(params: dict, player=None, speak=None) -> str:
+def handle_whatsapp_action(parameters: dict = None, response=None, player=None, session_memory=None, **kwargs) -> str:
     """Dispatches WhatsApp assistant requests."""
     from integrations.whatsapp import get_whatsapp_manager, MessageState
 
+    params = parameters if parameters is not None else (kwargs.get("params") or {})
     action = params.get("action", "").lower().strip()
     contact = params.get("contact", "").strip()
     message = params.get("message", "").strip()

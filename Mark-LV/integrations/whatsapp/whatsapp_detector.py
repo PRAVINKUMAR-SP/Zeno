@@ -21,6 +21,21 @@ from .whatsapp_state import WhatsAppCapability
 logger = logging.getLogger("zeno_whatsapp")
 
 user32 = ctypes.windll.user32
+user32.OpenInputDesktop.restype = wintypes.HANDLE
+user32.OpenInputDesktop.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+
+user32.CloseDesktop.restype = wintypes.BOOL
+user32.CloseDesktop.argtypes = [wintypes.HANDLE]
+
+DESKENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+user32.EnumDesktopWindows.restype = wintypes.BOOL
+user32.EnumDesktopWindows.argtypes = [wintypes.HANDLE, DESKENUMPROC, wintypes.LPARAM]
+
+user32.SetForegroundWindow.restype = wintypes.BOOL
+user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+
+user32.BringWindowToTop.restype = wintypes.BOOL
+user32.BringWindowToTop.argtypes = [wintypes.HWND]
 
 
 class WhatsAppDetector:
@@ -36,40 +51,46 @@ class WhatsAppDetector:
         self._cached_hwnd: Optional[int] = None
 
     def get_input_desktop(self):
-        """Ensure thread is attached to the interactive input desktop."""
+        """Open input desktop handle for safe window querying."""
         try:
-            h_desk = user32.OpenInputDesktop(0, False, 0x01FF)
-            if h_desk:
-                user32.SetThreadDesktop(h_desk)
-                return h_desk
+            return user32.OpenInputDesktop(0, False, 0x01FF)
         except Exception as e:
             logger.debug(f"OpenInputDesktop notice: {e}")
         return None
 
     def find_desktop_window(self) -> Optional[int]:
         """Find the HWND of the active WhatsApp Desktop window on the interactive desktop."""
-        h_desk = self.get_input_desktop()
         matched_hwnd = None
 
         def _enum_cb(hwnd, lparam):
             nonlocal matched_hwnd
             try:
+                if not win32gui.IsWindow(hwnd) or not win32gui.IsWindowVisible(hwnd):
+                    return True
                 title = win32gui.GetWindowText(hwnd)
                 cname = win32gui.GetClassName(hwnd)
                 # WhatsApp Desktop typically has window title "WhatsApp"
                 if title == "WhatsApp" or ("whatsapp" in title.lower() and "google chrome" not in title.lower() and "edge" not in title.lower()):
-                    # Verify it belongs to WhatsApp process
                     matched_hwnd = hwnd
                     return False
             except Exception:
                 pass
             return True
 
-        DESKENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-        if h_desk:
-            user32.EnumDesktopWindows(h_desk, DESKENUMPROC(_enum_cb), 0)
-        else:
-            win32gui.EnumWindows(_enum_cb, 0)
+        h_desk = self.get_input_desktop()
+        try:
+            if h_desk:
+                user32.EnumDesktopWindows(h_desk, DESKENUMPROC(_enum_cb), 0)
+            else:
+                win32gui.EnumWindows(_enum_cb, 0)
+        except Exception as e:
+            logger.debug(f"Desktop enumeration notice: {e}")
+        finally:
+            if h_desk:
+                try:
+                    user32.CloseDesktop(h_desk)
+                except Exception:
+                    pass
 
         if matched_hwnd:
             self._cached_hwnd = matched_hwnd
@@ -153,15 +174,17 @@ class WhatsAppDetector:
     def bring_to_front(self, hwnd: int) -> bool:
         """Reliably bring the WhatsApp window to the foreground."""
         try:
-            self.get_input_desktop()
             if win32gui.IsIconic(hwnd):
                 win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
             else:
                 win32gui.ShowWindow(hwnd, win32con.SW_SHOW)
 
-            # Windows force foreground bypass
-            user32.SetForegroundWindow(hwnd)
-            user32.BringWindowToTop(hwnd)
+            # Bring to front safely
+            try:
+                win32gui.SetForegroundWindow(hwnd)
+            except Exception:
+                user32.SetForegroundWindow(wintypes.HWND(hwnd))
+            user32.BringWindowToTop(wintypes.HWND(hwnd))
             time.sleep(0.3)
             return True
         except Exception as e:

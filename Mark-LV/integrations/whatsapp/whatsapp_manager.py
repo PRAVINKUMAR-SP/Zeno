@@ -56,9 +56,12 @@ class WhatsAppManager:
         self.detector.bring_to_front(hwnd)
 
         try:
-            from pywinauto import Application
-            self._active_app = Application(backend="uia").connect(handle=hwnd)
-            self._main_window = self._active_app.window(handle=hwnd)
+            from pywinauto import Application, Desktop
+            try:
+                self._active_app = Application(backend="uia").connect(handle=hwnd)
+                self._main_window = self._active_app.window(handle=hwnd)
+            except Exception:
+                self._main_window = Desktop(backend="uia").window(handle=hwnd)
             # Propagate window to sub-managers
             self.contact_mgr.set_window(self._main_window)
             self.sender.set_window(self._main_window)
