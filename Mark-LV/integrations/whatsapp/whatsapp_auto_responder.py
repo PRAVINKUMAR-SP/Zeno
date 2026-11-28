@@ -34,12 +34,13 @@ class AutoReplyMode(str, Enum):
 class AutoResponderConfig:
     mode: AutoReplyMode = AutoReplyMode.SUPERVISED
     allowed_contacts: List[str] = field(default_factory=lambda: ["*"])  # ["*"] = all, or specific names
-    poll_interval_sec: float = 12.0
-    cooldown_sec: float = 300.0   # Minimum 5 minutes before replying to the same contact again
+    poll_interval_sec: float = 4.0
+    cooldown_sec: float = 120.0   # 2 minutes cooldown before replying to the same contact again
     busy_message: str = "I am currently busy in a meeting. I will get back to you shortly."
     language: str = "en"          # en, ta, hi, tanglish
     max_auto_replies_per_hour: int = 20
     baseline_on_startup: bool = False  # When True, records existing chats on startup & only replies to newly arrived messages
+    allow_groups: bool = False
 
 
 class WhatsAppAutoResponder:
@@ -93,7 +94,12 @@ class WhatsAppAutoResponder:
         # 1. Spoken callback into ZENO live stream (if connected)
         if self._voice_callback:
             try:
-                self._voice_callback(text)
+                prompt_instruction = (
+                    f"[WHATSAPP ALERT — NEW MESSAGE/ACTION]\n"
+                    f"{text}\n"
+                    f"Speak this announcement to the user now, briefly and naturally in your voice. Do not call any tools."
+                )
+                self._voice_callback(prompt_instruction)
             except Exception as e:
                 logger.debug(f"Voice callback notice: {e}")
 
@@ -101,9 +107,13 @@ class WhatsAppAutoResponder:
         def _sapi_worker():
             try:
                 import win32com.client
-                sapi = win32com.client.Dispatch("SAPI.SpVoice")
-                # 1 = SVSFlagsAsync
-                sapi.Speak(text, 1)
+                import pythoncom
+                pythoncom.CoInitialize()
+                try:
+                    sapi = win32com.client.Dispatch("SAPI.SpVoice")
+                    sapi.Speak(text, 0)
+                finally:
+                    pythoncom.CoUninitialize()
             except Exception as e:
                 logger.debug(f"Local SAPI SpVoice notice: {e}")
 
@@ -114,22 +124,22 @@ class WhatsAppAutoResponder:
         lang = (self.config.language or "en").lower()
         if is_draft:
             if lang == "ta":
-                return f"Sir, {sender} kitta irunthu WhatsApp message: '{snippet}'. Suggest panna reply: '{reply}'. Send pannalama?"
+                return f"சார், {sender} kitta irunthu WhatsApp message: '{snippet}'. Suggest panna reply: '{reply}'. Send pannalama?"
             elif lang == "tanglish":
                 return f"Sir, {sender} send pannanga: '{snippet}'. Suggested reply: '{reply}'. Send pannalama?"
             elif lang == "hi":
-                return f"Sir, {sender} se WhatsApp message: '{snippet}'. Suggested reply hai: '{reply}'. Bhej doon?"
+                return f"सर, {sender} se WhatsApp message: '{snippet}'. Suggested reply hai: '{reply}'. Bhej doon?"
             else:
                 return f"Sir, new message from {sender}: '{snippet}'. Suggested reply is: '{reply}'. Shall I send this message?"
         else:
             if lang == "ta":
-                return f"Sir, {sender} kitta irunthu puthu message: '{snippet}'. Naan '{reply}' nu reply paniten."
+                return f"சார், {sender} kitta irunthu message: '{snippet}'. ZENO '{reply}' nu reply panniruchu. Message வெற்றிகரமாக அனுப்பப்பட்டது."
             elif lang == "tanglish":
-                return f"Sir, {sender} send pannanga: '{snippet}'. Naan '{reply}' nu reply panniten."
+                return f"Sir, {sender} send pannanga: '{snippet}'. ZENO replied: '{reply}'. Message successfully sent."
             elif lang == "hi":
-                return f"Sir, {sender} se naya message: '{snippet}'. Maine reply bheja: '{reply}'."
+                return f"सर, {sender} se message: '{snippet}'. ZENO ne reply bheja: '{reply}'. Message सफलतापूर्वक भेज दिया गया है।"
             else:
-                return f"Sir, new WhatsApp message from {sender}: '{snippet}'. I replied: '{reply}'."
+                return f"Sir, new WhatsApp message from {sender}: '{snippet}'. I replied: '{reply}'. Message sent successfully to {sender}."
 
     def _get_manager(self):
         if self.manager is not None:
@@ -321,18 +331,26 @@ class WhatsAppAutoResponder:
             if mhash in self._processed_messages:
                 continue
 
+            # Check if group chats should be skipped
+            if conv.get("is_group") and not getattr(self.config, "allow_groups", False):
+                logger.debug(f"Skipping group chat message from '{sender}'.")
+                continue
+
             # Check if contact is allowed
             if not self._is_contact_allowed(sender):
                 logger.debug(f"Contact '{sender}' is not in allowed auto-reply list.")
                 continue
 
+            # Mark seen to prevent duplicate scans
+            self._processed_messages.add(mhash)
+
             # Check rate-limiting cooldown
             if self._is_on_cooldown(sender):
-                logger.info(f"Skipping auto-reply to '{sender}': Cooldown active.")
+                logger.info(f"Cooldown active for '{sender}'. Announcing message without auto-replying.")
+                cooldown_alert = f"Sir, new message from {sender}: '{snippet}'."
+                self.notify(f"[INCOMING] {cooldown_alert} (Auto-reply skipped: cooldown active)")
+                self._speak(cooldown_alert)
                 continue
-
-            # Mark seen
-            self._processed_messages.add(mhash)
 
             # ── Process based on Active Mode ─────────────────────────────────
             item_outcome = self._handle_single_message(sender, snippet, conv)

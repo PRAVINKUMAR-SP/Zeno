@@ -3182,7 +3182,7 @@ def main():
         wa_config = AutoResponderConfig(
             mode=AutoReplyMode.AUTOPILOT,
             allowed_contacts=["*"],
-            poll_interval_sec=8.0,
+            poll_interval_sec=4.0,
             cooldown_sec=120.0,
             baseline_on_startup=True,
         )
@@ -3199,6 +3199,7 @@ def main():
         holder["jarvis"] = jarvis
         try:
             wa_bot.set_voice_callback(jarvis.plugin_say)
+            wa_bot.notify = lambda msg: ui.write_log(f"WA: {msg}")
         except Exception:
             pass
         try:

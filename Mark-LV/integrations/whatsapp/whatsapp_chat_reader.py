@@ -20,40 +20,52 @@ class WhatsAppChatReader:
 
     def __init__(self, main_window: Optional[UIAWrapper] = None):
         self.main_window = main_window
+        self._cached_chat_list: Optional[UIAWrapper] = None
 
     def set_window(self, window: UIAWrapper):
         self.main_window = window
+        self._cached_chat_list = None
 
     def _get_chat_list_items(self) -> List[Any]:
-        """Directly locate DataItems in the Chat list DataGrid to avoid scanning entire window tree."""
+        """Directly and rapidly locate DataItems in the Chat list DataGrid."""
         if not self.main_window:
             return []
 
-        # Try targeted child_window on pywinauto window (avoid MagicMock infinite resolution)
-        try:
-            if hasattr(self.main_window, "child_window") and not type(self.main_window).__name__.startswith("MagicMock"):
-                chat_list = self.main_window.child_window(title="Chat list", control_type="DataGrid", found_index=0)
-                items = chat_list.children(control_type="DataItem")
+        # 0. Mock path for unit tests
+        if type(self.main_window).__name__.startswith("MagicMock"):
+            try:
+                items = self.main_window.descendants(control_type="DataItem")
                 if isinstance(items, list) and len(items) > 0:
                     return items
-        except Exception:
-            pass
+                all_desc = self.main_window.descendants()
+                if isinstance(all_desc, list) and len(all_desc) > 0:
+                    return all_desc
+            except Exception:
+                pass
 
-        try:
-            if hasattr(self.main_window, "descendants") and not type(self.main_window).__name__.startswith("MagicMock"):
-                chat_lists = self.main_window.descendants(title="Chat list", control_type="DataGrid")
-                if isinstance(chat_lists, list) and len(chat_lists) > 0:
-                    items = chat_lists[0].children(control_type="DataItem")
-                    if isinstance(items, list) and len(items) > 0:
-                        return items
-        except Exception:
-            pass
+        # 1. Fast path: use cached Chat list control if still valid
+        if self._cached_chat_list is not None:
+            try:
+                items = self._cached_chat_list.children(control_type="DataItem")
+                if isinstance(items, list) and len(items) > 0:
+                    return items
+            except Exception:
+                self._cached_chat_list = None
 
+        # 2. Fast BFS finder (scans down visual tree directly to DataGrid in <0.3s)
         try:
-            if hasattr(self.main_window, "descendants"):
-                items = self.main_window.descendants(control_type="DataItem")
-                if isinstance(items, list):
-                    return items[:50]
+            queue = [self.main_window]
+            while queue:
+                curr = queue.pop(0)
+                try:
+                    if curr.element_info.control_type == "DataGrid" and (curr.element_info.name or "") == "Chat list":
+                        self._cached_chat_list = curr
+                        items = curr.children(control_type="DataItem")
+                        if isinstance(items, list) and len(items) > 0:
+                            return items
+                    queue.extend(curr.children())
+                except Exception:
+                    pass
         except Exception:
             pass
 
@@ -61,8 +73,8 @@ class WhatsAppChatReader:
 
     def get_unread_conversations(self) -> List[Dict[str, Any]]:
         """
-        Scan the visible Chat list for conversations with unread message badges
-        or fresh incoming messages from contacts.
+        Scan the visible Chat list for conversations with unread message badges.
+        Strictly ignores already-read conversations to prevent spamming previous chats.
         """
         if not self.main_window:
             return []
@@ -82,32 +94,34 @@ class WhatsAppChatReader:
                 if is_from_me:
                     continue
 
-                # Check if item has explicit unread count
+                # Check if item has explicit unread count or unread flag
                 m = re.search(r"(\d+)\s+unread\s+messages?", raw_text, re.IGNORECASE)
-                unread_count = int(m.group(1)) if m else 1
-                is_explicit_unread = bool(m)
+                unread_count = int(m.group(1)) if m else (1 if "unread" in raw_low else 0)
+                is_explicit_unread = bool(m) or "unread" in raw_low
+
+                # Strictly require unread badge — NEVER auto-reply to historical or already read chats!
+                if not is_explicit_unread:
+                    continue
 
                 sender, snippet, timestamp = self._parse_chat_snippet(raw_text)
                 if not sender or not snippet:
-                    continue
-
-                # Filter out messages from previous days if they don't have an explicit unread badge
-                is_from_today = bool(re.search(r"\b(?:am|pm)\b", timestamp, re.IGNORECASE))
-                if not is_explicit_unread and not is_from_today:
                     continue
 
                 if sender in seen_senders:
                     continue
                 seen_senders.add(sender)
 
-                # An incoming message from another contact
+                is_group = bool(re.search(r"~\w+\s*:", snippet)) or "group" in raw_low
+
+                # An incoming unread message from another contact
                 unread_list.append({
                     "sender": sender,
                     "unread_count": unread_count,
                     "snippet": snippet,
                     "timestamp": timestamp,
                     "attachment_type": self._detect_attachment_type(snippet),
-                    "is_unread": is_explicit_unread,
+                    "is_unread": True,
+                    "is_group": is_group,
                     "wrapper": item
                 })
         except Exception as e:

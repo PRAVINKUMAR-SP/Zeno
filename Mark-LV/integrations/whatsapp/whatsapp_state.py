@@ -77,24 +77,30 @@ class DeliveryReport:
         """Format honest user-facing response across English, Tamil, Hindi, Tanglish."""
         if self.state == MessageState.READ:
             if lang == "ta":
-                return f"{self.contact}-க்கு உங்கள் செய்தி படிக்கப்பட்டது (Read)."
+                return f"சார், {self.contact}-க்கு உங்கள் செய்தி படிக்கப்பட்டது (Read)."
             elif lang == "hi":
-                return f"{self.contact} ने आपका संदेश पढ़ लिया है (Read)."
+                return f"सर, {self.contact} ने आपका संदेश पढ़ लिया है (Read)."
+            elif lang == "tanglish":
+                return f"Sir, {self.contact}-ku anupina message read pannitanga."
             return f"Your message to {self.contact} was read."
 
         elif self.state == MessageState.DELIVERED:
             if lang == "ta":
-                return f"{self.contact}-க்கு உங்கள் செய்தி சென்றடைந்தது (Delivered)."
+                return f"சார், {self.contact}-க்கு செய்தி சென்றடைந்தது (Delivered)."
             elif lang == "hi":
-                return f"{self.contact} को आपका संदेश डिलीवर हो गया है (Delivered)."
-            return f"Your message to {self.contact} was delivered."
+                return f"सर, {self.contact} को आपका संदेश डिलीवर हो गया है (Delivered)."
+            elif lang == "tanglish":
+                return f"Sir, {self.contact}-ku message deliver aagiduchu."
+            return f"Message delivered successfully to {self.contact}."
 
         elif self.state == MessageState.SENT:
             if lang == "ta":
-                return f"{self.contact}-க்கு செய்தி அனுப்பப்பட்டது (Sent, not yet delivered)."
+                return f"சார், {self.contact}-க்கு செய்தி வெற்றிகரமாக அனுப்பப்பட்டது (Sent)."
             elif lang == "hi":
-                return f"{self.contact} को संदेश भेज दिया गया है (Sent)."
-            return f"Your message to {self.contact} was sent successfully (single check, not yet delivered)."
+                return f"सर, {self.contact} को संदेश सफलतापूर्वक भेज दिया गया है (Sent)."
+            elif lang == "tanglish":
+                return f"Sir, {self.contact}-ku message successfully send aagiduchu."
+            return f"Message sent successfully to {self.contact}."
 
         elif self.state == MessageState.FAILED:
             if lang == "ta":
