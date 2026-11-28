@@ -217,9 +217,9 @@ class WhatsAppDetector:
             logger.warning(f"Could not bring window {hwnd} to front: {e}")
             return False
 
-    def launch_desktop(self, timeout_sec: int = 10) -> Tuple[bool, Optional[int], str]:
+    def launch_desktop(self, timeout_sec: int = 10, bring_to_front: bool = False) -> Tuple[bool, Optional[int], str]:
         """
-        Attempt to launch the installed WhatsApp Desktop and confirm window visibility.
+        Attempt to launch the installed WhatsApp Desktop and confirm window presence.
         Returns: (success, hwnd, message)
         """
         installed, itype, idet = self.detect_desktop_installation()
@@ -229,8 +229,9 @@ class WhatsAppDetector:
         # Check if already open
         hwnd = self.find_desktop_window()
         if hwnd:
-            self.bring_to_front(hwnd)
-            return True, hwnd, "WhatsApp Desktop was already running and has been brought to the front."
+            if bring_to_front:
+                self.bring_to_front(hwnd)
+            return True, hwnd, "WhatsApp Desktop is running."
 
         # Launch based on install type
         try:
@@ -250,8 +251,9 @@ class WhatsAppDetector:
             time.sleep(0.5)
             hwnd = self.find_desktop_window()
             if hwnd:
-                self.bring_to_front(hwnd)
-                return True, hwnd, "WhatsApp Desktop opened and verified visible on screen."
+                if bring_to_front:
+                    self.bring_to_front(hwnd)
+                return True, hwnd, "WhatsApp Desktop opened and verified."
 
         return False, None, f"WhatsApp launched, but window did not appear within {timeout_sec} seconds."
 
@@ -272,7 +274,7 @@ class WhatsAppDetector:
         4. Accurately reports what actually opened!
         """
         if prefer_desktop:
-            ok, hwnd, msg = self.launch_desktop()
+            ok, hwnd, msg = self.launch_desktop(bring_to_front=True)
             if ok and hwnd:
                 return {
                     "ok": True,

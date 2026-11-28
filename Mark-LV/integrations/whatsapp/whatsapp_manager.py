@@ -51,12 +51,10 @@ class WhatsAppManager:
 
         hwnd = self.detector.find_desktop_window()
         if not hwnd:
-            # Try launching
-            ok, hwnd, msg = self.detector.launch_desktop(timeout_sec=5)
+            # Try launching (silently in background)
+            ok, hwnd, msg = self.detector.launch_desktop(timeout_sec=5, bring_to_front=False)
             if not ok or not hwnd:
                 return False, f"WhatsApp Desktop window not available: {msg}"
-
-        self.detector.bring_to_front(hwnd)
 
         try:
             from pywinauto import Application, Desktop

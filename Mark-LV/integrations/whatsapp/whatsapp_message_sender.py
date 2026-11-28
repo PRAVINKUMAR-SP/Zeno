@@ -90,16 +90,17 @@ class WhatsAppMessageSender:
         prev_hwnd = user32.GetForegroundWindow()
         was_iconic = bool(win32gui.IsIconic(hwnd)) if hwnd else False
 
-        # If WhatsApp is minimized, restore it briefly so input controls are rendered on desktop
+        # Keep WhatsApp in background: if minimized, show without activation behind other windows
         if hwnd:
             if was_iconic:
                 try:
-                    win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
-                    time.sleep(0.3)
+                    win32gui.ShowWindow(hwnd, win32con.SW_SHOWNOACTIVATE)
+                    HWND_BOTTOM = 1
+                    user32.SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0,
+                                        win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE)
+                    time.sleep(0.15)
                 except Exception:
                     pass
-            detector.bring_to_front(hwnd)
-            time.sleep(0.15)
 
         attached = False
         cur_tid = None
@@ -108,8 +109,17 @@ class WhatsAppMessageSender:
         try:
             input_box = self._find_message_input_box()
 
-            # 1. Focus input box via mouse click and/or UIA set_focus
-            if hwnd:
+            # 1. Focus input box via UIA set_focus (pure background, no mouse disruption)
+            focused = False
+            if input_box:
+                try:
+                    input_box.set_focus()
+                    focused = True
+                except Exception:
+                    pass
+
+            # Fallback to mouse click only if set_focus failed
+            if not focused and hwnd:
                 try:
                     if input_box:
                         r = input_box.rectangle()
@@ -130,28 +140,18 @@ class WhatsAppMessageSender:
                     time.sleep(0.1)
                 except Exception as e:
                     logger.debug(f"Direct click notice: {e}")
-
-            if input_box:
-                try:
-                    input_box.set_focus()
-                except Exception:
-                    try:
-                        input_box.click_input()
-                    except Exception:
-                        pass
-                time.sleep(0.1)
+            time.sleep(0.08)
 
             # 2. Copy message text to clipboard
             pyperclip.copy(message_text)
 
-            # 3. Attach thread input and dispatch Ctrl+V + ENTER
+            # 3. Attach thread input and dispatch Ctrl+V + ENTER in background
             if hwnd:
                 try:
                     tid, _ = win32process.GetWindowThreadProcessId(hwnd)
                     cur_tid = ctypes.windll.kernel32.GetCurrentThreadId()
                     attached = bool(user32.AttachThreadInput(cur_tid, tid, True))
-                    user32.SetForegroundWindow(hwnd)
-                    time.sleep(0.08)
+                    time.sleep(0.05)
                 except Exception:
                     pass
 

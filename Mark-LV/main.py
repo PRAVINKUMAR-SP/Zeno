@@ -3095,12 +3095,13 @@ def _kill_stale_instances():
             if 'python' in name:
                 cmd = p.info.get('cmdline') or []
                 if any('main.py' in str(c) for c in cmd):
-                    # Only terminate orphan instances that were started before this process
-                    if p.info.get('create_time', 0) < curr_proc.create_time() - 3.0:
-                        print(f"[ZENO] 🔄 Terminating stale background instance (PID {pid})")
+                    print(f"[ZENO] 🔄 Terminating stale background instance (PID {pid})")
+                    try:
+                        p.terminate()
+                        p.wait(timeout=0.5)
+                    except Exception:
                         try:
-                            p.terminate()
-                            p.wait(timeout=0.5)
+                            p.kill()
                         except Exception:
                             pass
     except Exception:
