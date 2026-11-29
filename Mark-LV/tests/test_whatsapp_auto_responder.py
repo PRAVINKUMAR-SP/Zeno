@@ -307,6 +307,47 @@ class TestWhatsAppAutoResponder(unittest.TestCase):
         self.assertIn("Kutty", hi_text)
         self.assertIn("bheja", hi_text)
 
+    def test_14_no_dual_audio_when_voice_callback_present(self):
+        """Verify SAPI SpVoice is never invoked when ZENO voice callback is active (prevents dual audio)."""
+        spoken = []
+        self.bot.set_voice_callback(lambda txt: spoken.append(txt))
+        with patch("threading.Thread") as mock_thread:
+            self.bot._speak("Test announcement")
+            # voice callback was called
+            self.assertEqual(len(spoken), 1)
+            self.assertIn("Test announcement", spoken[0])
+            # SAPI background thread was NOT started
+            mock_thread.assert_not_called()
+
+    def test_15_fast_cooldown_replies_without_skipping(self):
+        """Verify that when cooldown has expired (or within 5s window), messages are replied to quickly."""
+        self.bot.config.mode = AutoReplyMode.AUTOPILOT
+        self.bot.config.cooldown_sec = 5.0
+        # Last reply was 6s ago -> cooldown already elapsed!
+        self.bot._last_reply_times["saranya"] = time.time() - 6.0
+
+        self.mock_mgr.read_unread_messages.return_value = {
+            "ok": True,
+            "conversations": [{"sender": "Saranya", "snippet": "Yah now I am working how to install react"}]
+        }
+        self.mock_mgr.prepare_reply.return_value = {
+            "approval_id": "wa_test_15",
+            "suggested_reply": "All the best!",
+            "warning": None,
+        }
+        self.mock_mgr.send_verified_message.return_value = DeliveryReport(
+            contact="Saranya",
+            text="All the best!",
+            state=MessageState.DELIVERED,
+            verified=True,
+            detail="Delivered to Saranya",
+        )
+
+        handled = self.bot.poll_once()
+        self.assertEqual(len(handled), 1)
+        self.assertEqual(handled[0]["sender"], "Saranya")
+        self.mock_mgr.send_verified_message.assert_called_once_with("Saranya", "All the best!")
+
 
 if __name__ == "__main__":
     unittest.main()

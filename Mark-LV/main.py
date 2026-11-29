@@ -3182,9 +3182,10 @@ def main():
         wa_config = AutoResponderConfig(
             mode=AutoReplyMode.AUTOPILOT,
             allowed_contacts=["*"],
-            poll_interval_sec=4.0,
-            cooldown_sec=120.0,
+            poll_interval_sec=3.0,
+            cooldown_sec=5.0,
             baseline_on_startup=True,
+            enable_sapi_tts=False,
         )
         wa_bot.start(wa_config)
         print("[ZENO] 💬 WhatsApp AI Quick-Response Automation ACTIVE (Autopilot Mode, Background)")

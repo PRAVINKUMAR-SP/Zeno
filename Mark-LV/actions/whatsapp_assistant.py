@@ -153,8 +153,10 @@ def handle_whatsapp_action(parameters: dict = None, response=None, player=None, 
         cfg = AutoResponderConfig(
             mode=mode_enum,
             allowed_contacts=allowed,
-            poll_interval_sec=4.0,
+            poll_interval_sec=3.0,
+            cooldown_sec=5.0,
             baseline_on_startup=True,
+            enable_sapi_tts=False,
             busy_message=message or "I am currently busy in a meeting. I will get back to you shortly."
         )
         ok, msg = bot.start(cfg)

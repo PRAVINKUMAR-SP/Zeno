@@ -69,14 +69,14 @@ def main():
     parser.add_argument(
         "--interval",
         type=float,
-        default=4.0,
-        help="Polling interval in seconds (default: 4.0)",
+        default=3.0,
+        help="Polling interval in seconds (default: 3.0s)",
     )
     parser.add_argument(
         "--cooldown",
         type=float,
-        default=120.0,
-        help="Seconds to wait before replying to the same contact again (default: 120s = 2 mins)",
+        default=5.0,
+        help="Seconds to wait before replying to the same contact again (default: 5.0s)",
     )
     parser.add_argument(
         "--message",

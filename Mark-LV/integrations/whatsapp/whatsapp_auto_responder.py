@@ -34,14 +34,15 @@ class AutoReplyMode(str, Enum):
 class AutoResponderConfig:
     mode: AutoReplyMode = AutoReplyMode.SUPERVISED
     allowed_contacts: List[str] = field(default_factory=lambda: ["*"])  # ["*"] = all, or specific names
-    poll_interval_sec: float = 4.0
-    cooldown_sec: float = 120.0   # 2 minutes cooldown before replying to the same contact again
+    poll_interval_sec: float = 3.0
+    cooldown_sec: float = 5.0   # Fast 5s cooldown for continuous fast replies
     busy_message: str = "I am currently busy in a meeting. I will get back to you shortly."
     language: str = "en"          # en, ta, hi, tanglish
-    max_auto_replies_per_hour: int = 10
+    max_auto_replies_per_hour: int = 50  # Allow continuous conversations
     approval_ttl_sec: float = 300.0  # 5 minutes pending approval expiry
     baseline_on_startup: bool = False  # When True, records existing chats on startup & only replies to newly arrived messages
     allow_groups: bool = False
+    enable_sapi_tts: bool = False  # When False, only ZENO speaks via voice callback, eliminating duplicate audio
 
 
 class WhatsAppAutoResponder:
@@ -126,22 +127,24 @@ class WhatsAppAutoResponder:
                 self._voice_callback(prompt_instruction)
             except Exception as e:
                 logger.debug(f"Voice callback notice: {e}")
+            return  # Prevents duplicate audio! When ZENO voice callback is active, ONLY ZENO speaks!
 
-        # 2. Local Windows SAPI SpVoice (instant local TTS, non-blocking)
-        def _sapi_worker():
-            try:
-                import win32com.client
-                import pythoncom
-                pythoncom.CoInitialize()
+        # 2. Local Windows SAPI SpVoice ONLY when no ZENO voice callback is connected and SAPI is enabled
+        if getattr(self.config, "enable_sapi_tts", False):
+            def _sapi_worker():
                 try:
-                    sapi = win32com.client.Dispatch("SAPI.SpVoice")
-                    sapi.Speak(text, 0)
-                finally:
-                    pythoncom.CoUninitialize()
-            except Exception as e:
-                logger.debug(f"Local SAPI SpVoice notice: {e}")
-
-        threading.Thread(target=_sapi_worker, daemon=True, name="zeno-wa-tts").start()
+                    import win32com.client
+                    import pythoncom
+                    pythoncom.CoInitialize()
+                    try:
+                        sapi = win32com.client.Dispatch("SAPI.SpVoice")
+                        sapi.Speak(text, 0)
+                    finally:
+                        pythoncom.CoUninitialize()
+                except Exception as e:
+                    logger.debug(f"Local SAPI SpVoice notice: {e}")
+    
+            threading.Thread(target=_sapi_worker, daemon=True, name="zeno-wa-tts").start()
 
     def _format_announcement(self, sender: str, snippet: str, reply: str, is_draft: bool = False) -> str:
         """Format spoken announcement for the user in their preferred language."""
@@ -389,16 +392,21 @@ class WhatsAppAutoResponder:
                 logger.debug(f"Contact '{sender}' is not in allowed auto-reply list.")
                 continue
 
-            # Mark seen to prevent duplicate scans
-            self._processed_messages.add(mhash)
-
             # Check rate-limiting cooldown
             if self._is_on_cooldown(sender):
-                logger.info(f"Cooldown active for '{sender}'. Announcing message without auto-replying.")
-                cooldown_alert = f"Sir, new message from {sender}: '{snippet}'."
-                self.notify(f"[INCOMING] {cooldown_alert} (Auto-reply skipped: cooldown active)")
-                self._speak(cooldown_alert)
-                continue
+                remaining = self.config.cooldown_sec - (time.time() - self._last_reply_times.get(sender.lower(), 0))
+                if 0 < remaining <= 6.0:
+                    logger.info(f"Cooldown active for '{sender}' ({remaining:.1f}s remaining). Waiting for cooldown before replying.")
+                    time.sleep(remaining)
+                elif remaining > 6.0:
+                    logger.info(f"Cooldown active for '{sender}'. Announcing message without auto-replying.")
+                    cooldown_alert = f"Sir, new message from {sender}: '{snippet}'."
+                    self.notify(f"[INCOMING] {cooldown_alert} (Auto-reply skipped: cooldown active)")
+                    self._speak(cooldown_alert)
+                    continue
+
+            # Mark seen to prevent duplicate scans
+            self._processed_messages.add(mhash)
 
             # ── Process based on Active Mode ─────────────────────────────────
             item_outcome = self._handle_single_message(sender, snippet, conv)
